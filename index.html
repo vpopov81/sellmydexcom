@@ -302,7 +302,7 @@ footer .logo{color:#fff;font-size:20px}
           <label class="full">Product<select id="prod" required></select></label>
           <label class="full" id="prodOtherL" hidden>What is the product?<input id="prodOther" placeholder="Type the product name"></label>
           <label>How many boxes?<input id="qty" type="number" min="1" value="1" required></label>
-          <label>Expiration date<input id="exp" type="month" required></label>
+          <label>Expiration date<input id="exp" type="text" inputmode="numeric" placeholder="MM/YYYY, e.g. 08/2027" required></label>
         </div>
         <p class="offer">Add each product you have. Your offer shows when you generate your invoice.</p>
         <button class="btn" type="submit" style="width:100%;background:var(--navy);color:#fff">Add to invoice</button>
@@ -408,7 +408,7 @@ const ALL={};const prod=$('#prod');
 prod.innerHTML='<option value="" disabled selected>Select your product</option>'+PRICES.map(([g,it])=>`<optgroup label="${g}">`+it.map(([n,pr])=>{ALL[n]=pr;return `<option>${n}</option>`}).join('')+'</optgroup>').join('');
 const money=v=>'$'+v.toLocaleString();
 const inv=[];let gen=false,who={};const invno='SMD-'+Date.now().toString().slice(-6);$('#invno').textContent='Invoice '+invno;
-const fmtExp=v=>{const [y,m]=v.split('-');return m+'/'+y};
+const fmtExp=v=>{if(!/^\d{4}-\d{2}$/.test(v))return v;const [y,m]=v.split('-');return m+'/'+y};
 const show=(id,on)=>{$(id).hidden=!on};
 function draw(){
  if(!inv.length){$('#lines').innerHTML='<p class="empty">No products yet. Add one on the left.</p>';gen=false}
@@ -430,14 +430,14 @@ const sms=body=>{location.href='sms:'+PHONE.replace(/[^0-9+]/g,'')+'?&body='+enc
 const say=(t,c='bot')=>{const d=document.createElement('div');d.className='m '+c;d.textContent=t;log.appendChild(d);log.scrollTop=log.scrollHeight};
 const opts=(list)=>{const d=document.createElement('div');d.className='opts';list.forEach(([label,fn])=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{d.remove();say(label,'me');fn()};d.appendChild(b)});log.appendChild(d);log.scrollTop=log.scrollHeight};
 const ask=(ph,type,fn)=>{f.hidden=false;inp.type=type||'text';inp.placeholder=ph;inp.value='';onIn=fn;setTimeout(()=>inp.focus(),50)};
-f.addEventListener('submit',e=>{e.preventDefault();const v=inp.value.trim();if(!v)return;f.hidden=true;say(inp.type==='month'?fmtM(v):v,'me');const fn=onIn;onIn=null;fn&&fn(v)});
-const fmtM=v=>{const[y,m]=v.split('-');return new Date(+y,+m-1,1).toLocaleString('en-US',{month:'long',year:'numeric'})};
+f.addEventListener('submit',e=>{e.preventDefault();const v=inp.value.trim();if(!v)return;f.hidden=true;say(v,'me');const fn=onIn;onIn=null;fn&&fn(v)});
+const fmtM=v=>{if(!/^\d{4}-\d{2}$/.test(v))return v;const[y,m]=v.split('-');return new Date(+y,+m-1,1).toLocaleString('en-US',{month:'long',year:'numeric'})};
 const money=n=>'$'+n.toLocaleString('en-US');
 const start=()=>{say("Hi! I'm the Sell My Dexcom quote assistant. Do you happen to have any diabetic supplies to sell?");opts([["Yes, I do",pickCat],["Just looking",()=>{say("No problem! Tap the bubble anytime, or call or text (443) 429-1177.");opts([["Actually, I have supplies",pickCat]])}]])};
 const pickCat=()=>{say("Great. What kind of product is it?");opts(PRICES.map(([g,list])=>[g,()=>pickProd(g,list)]))};
 const pickProd=(g,list)=>{if(g==='Other'){say("What is the product?");return ask("Product name","text",v=>{cur={g,n:v,p:null};qty()})}if(list.length===1){cur={g,n:list[0][0],p:list[0][1]};return qty()}say("Which one?");opts(list.map(([n,p])=>[n,()=>{cur={g,n,p};qty()}]))};
 const qty=()=>{say("How many boxes do you have?");ask("Number of boxes","number",v=>{const q=parseInt(v,10);if(!(q>0)){say("Please enter a number, like 3.");return qty()}cur.q=q;exp()})};
-const exp=()=>{say("What's the expiration date on the box? (Month and year is fine.)");ask("Expiration (e.g. 2027-08)","month",v=>{cur.e=v;offer()})};
+const exp=()=>{say("What's the expiration date on the box? (Month and year is fine.)");ask("MM/YYYY, e.g. 08/2027","text",v=>{cur.e=v;offer()})};
 const offer=()=>{items.push(cur);if(cur.p){say(`Our offer for ${cur.n}: ${money(cur.p)} per box, ${money(cur.p*cur.q)} for ${cur.q}.\nFinal offer depends on a valid expiration date and box condition.`)}else{say(`${cur.n} is one we quote personally. We'll text or call you with an offer.`)}cur={};say("Do you have anything else to add?");opts([["Add another product",pickCat],["That's everything",summary]])};
 const total=()=>items.reduce((a,i)=>a+(i.p?i.p*i.q:0),0);
 const summary=()=>{const t=total(),hasQ=items.some(i=>!i.p);say(`Your quote: ${money(t)}${hasQ?' plus items we quote personally':''}.\nWhat's your name?`);ask("Your name","text",v=>{who.name=v;say("And the best phone number to reach you?");ask("Phone number","tel",v2=>{who.phone=v2;finish()})})};
