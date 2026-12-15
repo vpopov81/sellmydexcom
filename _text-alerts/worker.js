@@ -4,7 +4,7 @@
 //                  "Invoice summary" in the same text when a Sam (sam-dexcom) call gave a name and items
 //   POST /invoice  Send my invoice on sellmydexcom.com -> "Invoice summary" text
 // Secrets (Cloudflare: Settings > Variables and Secrets, type Secret):
-//   TELNYX_API_KEY, TELNYX_FROM (your Telnyx number, like +14435551234),
+//   TELNYX_API_KEY, TELNYX_FROM (your Telnyx texting number, like +14435551234),
 //   PHONIC_WEBHOOK_SECRET (from the Phonic webhook), PHONIC_API_KEY (a Phonic API key)
 
 const TO = '+14434672931';
@@ -33,7 +33,9 @@ async function phonic(req, env, ctx) {
   if (!(await svixOk(req.headers, body, env.PHONIC_WEBHOOK_SECRET))) return new Response('bad signature', { status: 400 });
   const ev = JSON.parse(body);
   if (ev.event_type !== 'conversation.ended') return new Response('ignored');
-  ctx.waitUntil(callText(ev, env)); // answer Phonic right away, text when ready
+  const cid = (ev.data && ev.data.conversation && ev.data.conversation.id) || req.headers.get('svix-id');
+  if (await seen(cid)) return new Response('already sent'); // Phonic can send the same call twice
+  ctx.waitUntil(callText(ev, env).catch(e => console.log('call text failed: ' + e.message)));
   return new Response('ok');
 }
 
@@ -104,13 +106,30 @@ async function invoice(req, env) {
   return new Response('sent', { headers: cors() });
 }
 
+// One text per call: remember each call for a day so a repeat webhook sends nothing.
+async function seen(id) {
+  if (!id) return false;
+  const key = new Request('https://summary-bot.local/seen/' + encodeURIComponent(id));
+  const cache = caches.default;
+  if (await cache.match(key)) return true;
+  await cache.put(key, new Response('1', { headers: { 'Cache-Control': 'max-age=86400' } }));
+  return false;
+}
+
 async function sms(env, text) {
+  const key = String(env.TELNYX_API_KEY || '').trim().replace(/^Bearer\s+/i, '');
+  const digits = String(env.TELNYX_FROM || '').replace(/\D/g, '');
+  const from = digits.length === 10 ? '+1' + digits : '+' + digits; // accepts 443-555-1234 or +14435551234
   const r = await fetch('https://api.telnyx.com/v2/messages', {
     method: 'POST',
-    headers: { Authorization: 'Bearer ' + env.TELNYX_API_KEY, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: env.TELNYX_FROM, to: TO, text }),
+    headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ from, to: TO, text }),
   });
-  if (!r.ok) throw new Error('telnyx ' + r.status);
+  if (!r.ok) {
+    const why = (await r.text()).slice(0, 300);
+    console.log('telnyx ' + r.status + ' ' + why); // shows in Cloudflare > Worker > Logs
+    throw new Error('telnyx ' + r.status);
+  }
 }
 
 // Phonic signs webhooks the Svix way: HMAC-SHA256 of "id.timestamp.body" with the base64 secret after "whsec_".
