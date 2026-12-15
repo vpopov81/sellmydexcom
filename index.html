@@ -396,7 +396,8 @@ footer .logo{color:#fff;font-size:20px}
         <label class="full">Email<input name="email" type="email" required autocomplete="email"></label>
         <label class="full">Best time to reach you<input name="when" required placeholder="Weekdays after 5pm"></label>
       </div>
-      <button class="btn" type="submit" style="width:100%;margin-top:14px;background:var(--navy);color:#fff">Request a call</button>
+      <label class="consent"><input type="checkbox" name="consent" required> <span>I authorize Sell My Dexcom to call, text and email me at the phone number and email I provided about my request and selling my supplies, including automated, prerecorded and AI-generated calls and messages. Message and data rates may apply. Reply STOP to opt out of texts.</span></label>
+      <button class="btn" type="submit" style="width:100%;margin-top:4px;background:var(--navy);color:#fff">Request a call</button>
       <p class="small2 crmsg" role="status" style="margin-top:10px"></p>
     </form>
   </div>
@@ -505,7 +506,7 @@ const FAIL="Sorry, that didn't go through. Please call or text (443) 429-1177 an
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 let toastT;const toast=(title,msg,err)=>{const t=$('#toast');t.innerHTML=(title?'<b>'+title+'</b>':'')+(msg||'');t.className='on'+(err?' err':'');clearTimeout(toastT);toastT=setTimeout(()=>t.className=err?'err':'',err?4500:3000)};
-document.addEventListener('invalid',e=>{const el=e.target;const fs=el.type==='radio'&&el.closest('fieldset');const lab=(fs&&fs.querySelector('legend').innerText)||(el.closest('label')&&el.closest('label').innerText.split('\n')[0])||el.placeholder||'this field';if(!toast._busy){toast._busy=true;setTimeout(()=>toast._busy=false,300);toast('Almost there',el.type==='checkbox'?'Please check the consent box to send your invoice.':'Please fill in: '+lab.trim(),true);el.scrollIntoView({behavior:'smooth',block:'center'})}},true);
+document.addEventListener('invalid',e=>{const el=e.target;const fs=el.type==='radio'&&el.closest('fieldset');const lab=(fs&&fs.querySelector('legend').innerText)||(el.closest('label')&&el.closest('label').innerText.split('\n')[0])||el.placeholder||'this field';if(!toast._busy){toast._busy=true;setTimeout(()=>toast._busy=false,300);toast('Almost there',el.type==='checkbox'?'Please check the consent box to continue.':'Please fill in: '+lab.trim(),true);el.scrollIntoView({behavior:'smooth',block:'center'})}},true);
 const sms=body=>{location.href='sms:'+PHONE.replace(/[^0-9+]/g,'')+'?&body='+encodeURIComponent(body)};
 /* quote assistant: scripted, no AI */
 (()=>{const box=$('#qa'),btn=$('#qa-btn'),log=$('#qa-log'),f=$('#qa-f'),inp=$('#qa-in');let started=false,onIn=null;const items=[];let cur={},who={};
@@ -528,7 +529,7 @@ const open=v=>{box.hidden=!v;btn.setAttribute('aria-expanded',v);const d=btn.que
 btn.onclick=()=>open(box.hidden);$('#qa-x').onclick=()=>open(false);
 })();
 
-$('#callreq').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target),m=e.target.querySelector('.crmsg'),b=e.target.querySelector('button');b.disabled=true;m.textContent='Sending...';try{await mail('Call request: '+f.get('name'),{Type:'Call request (first-time seller)',Name:f.get('name'),Phone:f.get('phone'),email:f.get('email'),'Best time':f.get('when')});m.textContent="Thanks! We'll call you at "+f.get('phone')+'.';toast('Request sent!',"We'll call you at "+f.get('phone')+'.');e.target.reset()}catch(_){m.textContent=FAIL;toast('Not sent',FAIL,true)}b.disabled=false});
+$('#callreq').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target),m=e.target.querySelector('.crmsg'),b=e.target.querySelector('button');b.disabled=true;m.textContent='Sending...';try{await mail('Call request: '+f.get('name'),{Type:'Call request (first-time seller)',Name:f.get('name'),Phone:f.get('phone'),email:f.get('email'),'Best time':f.get('when'),'Messaging consent (calls, texts, email incl. AI)':'Yes, checked '+new Date().toLocaleString('en-US',{month:'long',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'})});m.textContent="Thanks! We'll call you at "+f.get('phone')+'.';toast('Request sent!',"We'll call you at "+f.get('phone')+'.');e.target.reset()}catch(_){m.textContent=FAIL;toast('Not sent',FAIL,true)}b.disabled=false});
 $('#yes').addEventListener('click',()=>{show('#shipf',true);$('#shipf').scrollIntoView({behavior:'smooth',block:'center'})});
 $('#no').addEventListener('click',async()=>{const m=$('#submsg');m.textContent='Sending...';try{await mail('Heck no on '+invno+': call '+who.name,{Type:'Offer declined (Heck no!) - please call',Invoice:invno,Name:who.name,Phone:who.phone,email:who.email,Items:itemsText(),'Offered total':$('#total').innerText});m.textContent="Got it. We'll call you at "+who.phone+" to talk it over.";toast('Sent!',"We'll call you at "+who.phone+".")}catch(_){m.textContent=FAIL;toast('Not sent',FAIL,true)}});
 (()=>{const f=$('#shipf');f.addEventListener('change',e=>{if(e.target.name!=='pay')return;const v=e.target.value;$('#payhT').textContent=v==='Check'?'Name to put on the check':'Your '+v.split(' (')[0]+' username, email or phone'})})();
