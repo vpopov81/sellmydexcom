@@ -230,6 +230,14 @@ form{background:#fff;border:1px solid var(--line);border-radius:24px;padding:cla
 .bgrid input,.bgrid select,.bgrid textarea{font:inherit;font-weight:400;border:1px solid #9AA8B4;border-radius:10px;padding:12px 14px;background:#fff;min-height:48px}
 @media(max-width:860px){.quote{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){.bgrid{grid-template-columns:minmax(0,1fr)}}
+.samrow{display:grid;grid-template-columns:minmax(0,300px) minmax(0,560px);gap:clamp(20px,3vw,32px);align-items:center;margin-top:28px}
+.samvid{position:relative;border-radius:24px;overflow:hidden;background:#0B1F33;aspect-ratio:9/16}
+.samvid video{display:block;width:100%;height:100%;object-fit:cover}
+.samun{position:absolute;left:50%;top:14px;transform:translateX(-50%);border:0;border-radius:999px;padding:8px 14px;background:#0B1F33E6;color:#fff;font:700 14px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+.samun[hidden]{display:none}
+#callreq.crsm{padding:clamp(18px,2.4vw,26px)}
+#callreq.crsm .bgrid{gap:10px}
+@media(max-width:760px){.samrow{grid-template-columns:minmax(0,1fr)}.samvid{width:min(100%,300px);margin:0 auto}}
 
 footer{background:var(--navy);color:#9FB6C8;padding:40px max(5vw,16px);font-size:14px;line-height:1.6}
 footer .wrap{display:flex;flex-direction:column;gap:10px}
@@ -395,8 +403,13 @@ footer .logo{color:#fff;font-size:20px}
         <p class="small2">Questions? Call or text <a href="tel:+14434291177">(443) 429-1177</a>.</p>
       </div>
     </div>
-    <form id="callreq" class="card2" style="margin-top:28px;scroll-margin-top:90px">
-      <h3 style="font-size:24px">Call request</h3>
+    <div class="samrow">
+    <div class="samvid">
+      <video id="samvid" src="sam.mp4" poster="sam-poster.jpg" controls playsinline muted preload="metadata" aria-label="Video: get a call from Sam"></video>
+      <button type="button" class="samun" id="samun" hidden>&#128263; Click to unmute</button>
+    </div>
+    <form id="callreq" class="card2 crsm" style="scroll-margin-top:90px">
+      <h3 style="font-size:21px">Call request</h3>
       <p class="small2" style="margin-top:6px">New to selling? Leave your number and we'll call you and walk you through it.</p>
       <div class="bgrid" style="margin-top:14px">
         <label>Name<input name="name" required autocomplete="name"></label>
@@ -408,6 +421,7 @@ footer .logo{color:#fff;font-size:20px}
       <button class="btn" type="submit" style="width:100%;margin-top:4px;background:var(--navy);color:#fff">Request a call</button>
       <p class="small2 crmsg" role="status" style="margin-top:10px"></p>
     </form>
+    </div>
   </div>
 </section>
 
@@ -537,6 +551,11 @@ const open=v=>{box.hidden=!v;btn.setAttribute('aria-expanded',v);const d=btn.que
 btn.onclick=()=>open(box.hidden);$('#qa-x').onclick=()=>open(false);
 })();
 
+(()=>{const v=$('#samvid'),u=$('#samun');if(!v)return;let auto=false;const sync=()=>{u.hidden=!v.muted};
+const loud=()=>{v.muted=false;if(v.ended)v.currentTime=0;v.play().catch(()=>{});auto=true;sync()};
+u.addEventListener('click',loud);['play','pause','volumechange','ended'].forEach(e=>v.addEventListener(e,sync));
+document.querySelectorAll('a[href="#callreq"]').forEach(a=>a.addEventListener('click',loud));
+if('IntersectionObserver'in window)new IntersectionObserver((es,o)=>{es.forEach(x=>{if(x.isIntersecting&&!auto){auto=true;v.muted=true;v.play().then(sync).catch(()=>{});o.disconnect()}})},{threshold:.5}).observe(v)})();
 $('#callreq').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target),m=e.target.querySelector('.crmsg'),b=e.target.querySelector('button');b.disabled=true;m.textContent='Sending...';try{await mail('Call request: '+f.get('name'),{Type:'Call request (first-time seller)',Name:f.get('name'),Phone:f.get('phone'),email:f.get('email'),'Best time':f.get('when'),'Messaging consent (calls, texts, email incl. AI)':'Yes, checked '+new Date().toLocaleString('en-US',{month:'long',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'})});m.textContent="Thanks! We'll call you at "+f.get('phone')+'.';toast('Request sent!',"We'll call you at "+f.get('phone')+'.');e.target.reset()}catch(_){m.textContent=FAIL;toast('Not sent',FAIL,true)}b.disabled=false});
 $('#yes').addEventListener('click',()=>{show('#shipf',true);$('#shipf').scrollIntoView({behavior:'smooth',block:'center'})});
 $('#no').addEventListener('click',()=>{const f=$('#noBox');f.hidden=false;f.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>f.reason.focus(),300)});
