@@ -590,13 +590,10 @@ if(!reduce){
   [[0,700,.5],[.03,1100,.35],[.07,500,.3]].forEach(([d,f,v])=>{const n=noise(.25),bp=ac.createBiquadFilter(),g2=ac.createGain();bp.type='bandpass';bp.frequency.value=f;bp.Q.value=1.2;env(g2,t+d,.003,v,.18);n.connect(bp).connect(g2).connect(ac.destination);n.start(t+d);n.stop(t+d+.25)})};
  const flutter=t=>{for(let i=0;i<26;i++){const d=i*.045+Math.random()*.03,n=noise(.08),bp=ac.createBiquadFilter(),g=ac.createGain();bp.type='bandpass';bp.frequency.value=2200+Math.random()*2600;bp.Q.value=2;env(g,t+d,.004,.12+Math.random()*.12,.05);n.connect(bp).connect(g).connect(ac.destination);n.start(t+d);n.stop(t+d+.08)}};
  const ching=t=>{[[0,1568],[.12,2093]].forEach(([d,f])=>{[1,2.76,5.4].forEach((m,k)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f*m;env(g,t+d,.004,[.22,.08,.04][k],.9-k*.25);o.connect(g).connect(ac.destination);o.start(t+d);o.stop(t+d+1)})})};
- const yay=t=>{const out=ac.createGain();out.gain.value=.5;out.connect(ac.destination);
-  for(let v=0;v<6;v++){const d=Math.random()*.08,f0=200+Math.random()*160,dur=.75+Math.random()*.2,o=ac.createOscillator(),vib=ac.createOscillator(),vg=ac.createGain(),g=ac.createGain();
-   o.type='sawtooth';o.frequency.setValueAtTime(f0*.9,t+d);o.frequency.linearRampToValueAtTime(f0*1.25,t+d+.2);o.frequency.linearRampToValueAtTime(f0*1.05,t+d+dur);
-   vib.frequency.value=5.5+Math.random();vg.gain.value=f0*.025;vib.connect(vg).connect(o.frequency);
-   g.gain.setValueAtTime(0.0001,t+d);g.gain.exponentialRampToValueAtTime(.18,t+d+.06);g.gain.setValueAtTime(.18,t+d+dur*.7);g.gain.exponentialRampToValueAtTime(0.0001,t+d+dur);
-   o.connect(g);[[280,500,350],[2250,1850,2150],[2900,2500,2800]].forEach(([a,b,c],k)=>{const f=ac.createBiquadFilter(),fg=ac.createGain();f.type='bandpass';f.Q.value=k?9:5;f.frequency.setValueAtTime(a,t+d);f.frequency.linearRampToValueAtTime(b,t+d+.18);f.frequency.linearRampToValueAtTime(c,t+d+dur);fg.gain.value=[1,.55,.3][k];g.connect(f).connect(fg).connect(out)});
-   vib.start(t+d);o.start(t+d);vib.stop(t+d+dur+.05);o.stop(t+d+dur+.05)}};
+ const yay=t=>{const dur=2.2,out=ac.createGain();out.gain.setValueAtTime(0.0001,t);out.gain.exponentialRampToValueAtTime(.55,t+.25);out.gain.setValueAtTime(.55,t+1.1);out.gain.exponentialRampToValueAtTime(0.0001,t+dur);out.connect(ac.destination);
+  for(let k=0;k<5;k++){const n=noise(dur),bp=ac.createBiquadFilter(),g=ac.createGain(),lfo=ac.createOscillator(),lg=ac.createGain(),c=700+k*380;bp.type='bandpass';bp.Q.value=1.4;bp.frequency.setValueAtTime(c*.85,t);bp.frequency.linearRampToValueAtTime(c*1.15,t+.5);bp.frequency.linearRampToValueAtTime(c,t+dur);
+   g.gain.value=.35;lfo.frequency.value=3+Math.random()*5;lg.gain.value=.15;lfo.connect(lg).connect(g.gain);n.connect(bp).connect(g).connect(out);n.start(t);n.stop(t+dur);lfo.start(t);lfo.stop(t+dur)}
+  for(let i=0;i<60;i++){const d=Math.random()*dur*.85,n=noise(.03),hp=ac.createBiquadFilter(),g=ac.createGain();hp.type='bandpass';hp.frequency.value=1500+Math.random()*2500;hp.Q.value=.8;env(g,t+d,.002,.25+Math.random()*.25,.03);n.connect(hp).connect(g).connect(out);n.start(t+d);n.stop(t+d+.04)}};
  const boom=()=>{if(!ac||ac.state!=='running')return;const t=ac.currentTime+.01;thud(t);flutter(t+.05);ching(t+.15);yay(t+.45)};
  addEventListener('pointermove',e=>{mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1},{passive:true});
  const cl=v=>Math.max(0,Math.min(1,v));
