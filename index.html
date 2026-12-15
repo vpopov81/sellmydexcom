@@ -589,6 +589,11 @@ if(!reduce){
  let ac=null,lastP=null;
  const unlock=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(_){}};
  ['pointerdown','keydown','touchstart'].forEach(e=>addEventListener(e,unlock,{passive:true}));
+  // no sound effects when a click on a link or button scrolls the page (New to selling, Request a call, menu links); only a hand scroll plays them
+  let quiet=false,qt=0;
+  const hush=ms=>{quiet=true;clearTimeout(qt);qt=setTimeout(()=>{quiet=false},ms)};
+  addEventListener('click',e=>{if(e.target.closest&&e.target.closest('a,button,[role=button],label,summary'))hush(900)},true);
+  addEventListener('scroll',()=>{if(quiet)hush(450)},{passive:true});
  const noise=d=>{const b=ac.createBuffer(1,Math.ceil(ac.sampleRate*d),ac.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;const n=ac.createBufferSource();n.buffer=b;return n};
  const env=(g,t,a,peak,dec)=>{g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(0.0001,t+a+dec)};
  const thud=t=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(42,t+.25);env(g,t,.005,.9,.35);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.45);
@@ -599,7 +604,7 @@ if(!reduce){
   for(let k=0;k<5;k++){const n=noise(dur),bp=ac.createBiquadFilter(),g=ac.createGain(),lfo=ac.createOscillator(),lg=ac.createGain(),c=700+k*380;bp.type='bandpass';bp.Q.value=1.4;bp.frequency.setValueAtTime(c*.85,t);bp.frequency.linearRampToValueAtTime(c*1.15,t+.5);bp.frequency.linearRampToValueAtTime(c,t+dur);
    g.gain.value=.35;lfo.frequency.value=3+Math.random()*5;lg.gain.value=.15;lfo.connect(lg).connect(g.gain);n.connect(bp).connect(g).connect(out);n.start(t);n.stop(t+dur);lfo.start(t);lfo.stop(t+dur)}
   for(let i=0;i<60;i++){const d=Math.random()*dur*.85,n=noise(.03),hp=ac.createBiquadFilter(),g=ac.createGain();hp.type='bandpass';hp.frequency.value=1500+Math.random()*2500;hp.Q.value=.8;env(g,t+d,.002,.25+Math.random()*.25,.03);n.connect(hp).connect(g).connect(out);n.start(t+d);n.stop(t+d+.04)}};
- const boom=()=>{if(!ac||ac.state!=='running')return;const t=ac.currentTime+.01;thud(t);flutter(t+.05);ching(t+.15);yay(t+.45)};
+ const boom=()=>{if(quiet||!ac||ac.state!=='running')return;const t=ac.currentTime+.01;thud(t);flutter(t+.05);ching(t+.15);yay(t+.45)};
  addEventListener('pointermove',e=>{mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1},{passive:true});
  const cl=v=>Math.max(0,Math.min(1,v));
  const tick=()=>{
