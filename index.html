@@ -284,7 +284,7 @@ footer .logo{color:#fff;font-size:20px}
         <div class="grp"><h4>FreeStyle Libre</h4><ul><li><b>Libre 3 Plus</b><span>Most wanted</span></li><li><b>Libre 3 sensors</b><span>Accepted</span></li><li><b>Libre 2 sensors</b><span>Accepted</span></li><li><b>Libre reader</b><span>Ask us</span></li></ul></div>
       </div>
       <div class="rules">
-        <div><h4>To qualify</h4><ul class="plain"><li>Original factory-sealed box</li><li>A valid expiration date for that product (the minimum dating varies by product, and we confirm it when we quote)</li><li>No major box damage, water damage or missing labels</li></ul></div>
+        <div><h4>To qualify</h4><ul class="plain"><li>Original factory-sealed box</li><li>Enough time before expiration: 7+ months on Dexcom, 4+ months on Libre, 9+ months on test strips (other products, we confirm when we quote)</li><li>No major box damage, water damage or missing labels</li></ul></div>
         <div><h4>We don't buy</h4><ul class="plain"><li>Insulin of any type</li><li>Opened or used supplies</li><li>Expired items</li></ul></div>
       </div>
     </div>
@@ -405,7 +405,7 @@ const PRICES=[
  ['Dexcom G7 receiver',[['G7 receiver',null]]],
  ['Dexcom G6',[['G6 sensors 3-pack',null],['G6 transmitter',null]]],
  ['Omnipod',[['Omnipod 5 pods 5-pack (purple and white box)',105],['Omnipod 5 starter kit',200],['Omnipod DASH 10-pack',105],['Omnipod (original) 10-pack',80],['Omnipod (original) 5-pack',30],['Omnipod DASH 5-pack',null]]],
- ['FreeStyle Libre (5+ months dating)',[['Libre 3 Plus sensor',30],['Libre 3 sensor',30],['Libre 2 / 2 Plus sensor',25],['Libre 14-day / other Libre sensor',25]]],
+ ['FreeStyle Libre (4+ months dating)',[['Libre 3 Plus sensor',30],['Libre 3 sensor',30],['Libre 2 / 2 Plus sensor',25],['Libre 14-day / other Libre sensor',25]]],
  ['Test strips',[['FreeStyle Lite 50ct',15],['FreeStyle Lite 100ct',20],['Contour Next 50ct',5],['Contour Next 100ct',15],['Accu-Chek Guide / SmartView 50ct',15],['Accu-Chek Guide / SmartView 100ct',30],['Accu-Chek Aviva Plus 50ct',13],['Accu-Chek Aviva Plus 100ct',25],['OneTouch Ultra',null]]],
  ['Medtronic',[['Guardian sensors 7020A / 7020LA (per box)',35],['Guardian sensors 7040A (per box)',30],['MMT-242 infusion sets (per box)',30],['MMT-243 infusion sets (per box)',20],['Quick-set MMT-386 (per box)',15],['Quick-set MMT-396 / 397 / 398 / 399 (per box)',15],['Silhouette MMT-381 (per box)',15]]],
  ['Insulin pump supplies',[['AutoSoft XC infusion sets (per box)',15],['AutoSoft 30 infusion sets (per box)',15],['AutoSoft 90 infusion sets (per box)',15]]],
@@ -413,26 +413,37 @@ const PRICES=[
  ['Pen needles and lancets',[['BD pen needles (per box, mint condition only)',2],['Lancets (per box, mint condition only)',1]]],
  ['Other',[['Something else (tell us in a text)',null]]]
 ];
-const ALL={};const prod=$('#prod');
-prod.innerHTML='<option value="" disabled selected>Select your product</option>'+PRICES.map(([g,it])=>`<optgroup label="${g}">`+it.map(([n,pr])=>{ALL[n]=pr;return `<option>${n}</option>`}).join('')+'</optgroup>').join('');
+const ALL={},GRPOF={};const prod=$('#prod');
+prod.innerHTML='<option value="" disabled selected>Select your product</option>'+PRICES.map(([g,it])=>`<optgroup label="${g}">`+it.map(([n,pr])=>{ALL[n]=pr;GRPOF[n]=g;return `<option>${n}</option>`}).join('')+'</optgroup>').join('');
 const money=v=>'$'+v.toLocaleString();
 const inv=[];let gen=false,who={};const invno='SMD-'+Date.now().toString().slice(-6);$('#invno').textContent='Invoice '+invno;
 const fmtExp=v=>{if(!/^\d{4}-\d{2}$/.test(v))return v;const [y,m]=v.split('-');return m+'/'+y};
 const show=(id,on)=>{$(id).hidden=!on};
 function draw(){
  if(!inv.length){$('#lines').innerHTML='<p class="empty">No products yet. Add one on the left.</p>';gen=false}
- else $('#lines').innerHTML=inv.map((l,i)=>`<div class="line"><div>${l.n}<small>${l.q} box${l.q>1?'es':''} · exp ${fmtExp(l.e)}${gen?' · '+(l.p==null?'we quote':money(l.p)+' each'):''}</small></div><b>${gen?(l.p==null?'Quote':money(l.p*l.q)):''}</b><button type="button" data-i="${i}" aria-label="Remove ${l.n}">Remove</button></div>`).join('');
+ else $('#lines').innerHTML=inv.map((l,i)=>`<div class="line"><div>${l.n}<small>${l.q} box${l.q>1?'es':''} · exp ${fmtExp(l.e)}${gen?' · '+(l.short?`under ${l.min} months dating, we quote personally`:l.p==null?'we quote':money(l.p)+' each'):''}</small></div><b>${gen?(l.p==null?'Quote':money(l.p*l.q)):''}</b><button type="button" data-i="${i}" aria-label="Remove ${l.n}">Remove</button></div>`).join('');
  $('#total').textContent=money(inv.reduce((s,l)=>s+(l.p||0)*l.q,0));
- $('#quotenote').textContent=gen&&inv.some(l=>l.p==null)?'Items marked "Quote" are priced personally and are not in the total yet.':'';
+ $('#quotenote').textContent=(gen&&inv.some(l=>l.p==null)?'Items marked "Quote" are priced personally and are not in the total yet. ':'')+(gen&&inv.some(l=>l.short)?'Instant offers need at least 7 months of dating on Dexcom, 4 on Libre and 9 on test strips.':'');
  show('#totrow',gen);show('#decide',gen);show('#contact',!gen);if(!gen)show('#shipf',false);
 }
 const ungen=()=>{if(gen){gen=false;$('#submsg').textContent='Your list changed. Generate your invoice again to see updated prices.'}};
 $('#lines').addEventListener('click',e=>{const b=e.target.closest('button');if(b){inv.splice(+b.dataset.i,1);ungen();draw()}});
 const isOther=()=>prod.value.startsWith('Something else');prod.addEventListener('change',()=>{const o=isOther();$('#prodOtherL').hidden=!o;$('#prodOther').required=o;if(o)$('#prodOther').focus()});
-$('#addf').addEventListener('submit',e=>{e.preventDefault();const oth=isOther()?$('#prodOther').value.trim():'';inv.push({n:oth?('Other: '+oth):prod.value,q:Math.max(1,parseInt($('#qty').value)||1),e:$('#exp').value,p:ALL[prod.value]});ungen();draw();prod.selectedIndex=0;$('#qty').value=1;$('#exp').value='';$('#prodOther').value='';$('#prodOtherL').hidden=true;$('#prodOther').required=false;$('#addh').textContent='Do you have any more products?';const nt=$('#addf .offer');if(nt){nt.textContent='Add another one, or tap "Generate my invoice" when you\'re done.';nt.style.color='';nt.style.fontWeight=''}const af=$('#addf');af.classList.remove('more');void af.offsetWidth;af.classList.add('more')});
+$('#addf').addEventListener('submit',e=>{e.preventDefault();const oth=isOther()?$('#prodOther').value.trim():'';inv.push({n:oth?('Other: '+oth):prod.value,q:Math.max(1,parseInt($('#qty').value)||1),e:$('#exp').value,...priceFor(GRPOF[prod.value],ALL[prod.value],$('#exp').value)});ungen();draw();prod.selectedIndex=0;$('#qty').value=1;$('#exp').value='';$('#prodOther').value='';$('#prodOtherL').hidden=true;$('#prodOther').required=false;$('#addh').textContent='Do you have any more products?';const nt=$('#addf .offer');if(nt){nt.textContent='Add another one, or tap "Generate my invoice" when you\'re done.';nt.style.color='';nt.style.fontWeight=''}const af=$('#addf');af.classList.remove('more');void af.offsetWidth;af.classList.add('more')});
 $('#contact').addEventListener('submit',e=>{e.preventDefault();if(!inv.length){$('#submsg').textContent='Add at least one product first.';return}who={name:$('#cname').value.trim(),phone:$('#cphone').value.trim()};if(!who.name||!who.phone){$('#submsg').textContent='Add your name and phone on the left first.';$('#cname').focus();return}gen=true;$('#submsg').textContent='';draw()});
 const itemsText=()=>inv.map(l=>`- ${l.n}: ${l.q} box${l.q>1?'es':''}, exp ${fmtExp(l.e)}, ${l.p==null?'quote':money(l.p)+' each = '+money(l.p*l.q)}`).join('\n');
 document.querySelectorAll('.grp li[data-img]').forEach(li=>{const u=(window.BOXIMG||{})[li.dataset.img];if(u){li.tabIndex=0;li.insertAdjacentHTML('beforeend','<span class="pop" aria-hidden="true"><img src="'+u+'" alt=""></span>')}});
+
+/* minimum months of dating for an instant offer */
+const MINMO=g=>!g?0:g.startsWith('Dexcom')?7:g.startsWith('FreeStyle Libre')?4:g.startsWith('Test strips')?9:0;
+const MONTHS=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+const parseExp=v=>{v=(v||'').trim().toLowerCase();let m,y,r;
+ if((r=v.match(/^(\d{4})[-\/.](\d{1,2})/)))[y,m]=[+r[1],+r[2]];
+ else if((r=v.match(/^(\d{1,2})[-\/.](?:\d{1,2}[-\/.])?(\d{2,4})$/)))[m,y]=[+r[1],+r[2]];
+ else if((r=v.match(/([a-z]{3})[a-z]*\.?\s*,?\s*(\d{2,4})/))&&MONTHS.includes(r[1]))[m,y]=[MONTHS.indexOf(r[1])+1,+r[2]];
+ else return null;if(y<100)y+=2000;if(m<1||m>12)return null;return{y,m}};
+const monthsLeft=v=>{const d=parseExp(v);if(!d)return null;const n=new Date();return (d.y-n.getFullYear())*12+(d.m-(n.getMonth()+1))};
+const priceFor=(g,price,exp)=>{const min=MINMO(g);if(price==null||!min)return{p:price,short:false};const ml=monthsLeft(exp);if(ml==null||ml<min)return{p:null,short:true,min,ml};return{p:price,short:false}};
 const sms=body=>{location.href='sms:'+PHONE.replace(/[^0-9+]/g,'')+'?&body='+encodeURIComponent(body)};
 /* quote assistant: scripted, no AI */
 (()=>{const box=$('#qa'),btn=$('#qa-btn'),log=$('#qa-log'),f=$('#qa-f'),inp=$('#qa-in');let started=false,onIn=null;const items=[];let cur={},who={};
@@ -447,7 +458,7 @@ const pickCat=()=>{say("Great. What kind of product is it?");opts(PRICES.map(([g
 const pickProd=(g,list)=>{if(g==='Other'){say("What is the product?");return ask("Product name","text",v=>{cur={g,n:v,p:null};qty()})}if(list.length===1){cur={g,n:list[0][0],p:list[0][1]};return qty()}say("Which one?");opts(list.map(([n,p])=>[n,()=>{cur={g,n,p};qty()}]))};
 const qty=()=>{say("How many boxes do you have?");ask("Number of boxes","number",v=>{const q=parseInt(v,10);if(!(q>0)){say("Please enter a number, like 3.");return qty()}cur.q=q;exp()})};
 const exp=()=>{say("What's the expiration date on the box? (Month and year is fine.)");ask("MM/YYYY, e.g. 08/2027","text",v=>{cur.e=v;offer()})};
-const offer=()=>{items.push(cur);if(cur.p){say(`Our offer for ${cur.n}: ${money(cur.p)} per box, ${money(cur.p*cur.q)} for ${cur.q}.\nFinal offer depends on a valid expiration date and box condition.`)}else{say(`${cur.n} is one we quote personally. We'll text or call you with an offer.`)}cur={};say("Do you have anything else to add?");opts([["Add another product",pickCat],["That's everything",summary]])};
+const offer=()=>{const pf=priceFor(cur.g,cur.p,cur.e);cur.p=pf.p;items.push(cur);if(pf.short){say(`${cur.n} needs at least ${pf.min} months of dating for an instant offer${pf.ml!=null?`, and this one has about ${Math.max(0,pf.ml)}`:''}. We'll look at it and quote it personally.`)}else if(cur.p){say(`Our offer for ${cur.n}: ${money(cur.p)} per box, ${money(cur.p*cur.q)} for ${cur.q}.\nFinal offer depends on a valid expiration date and box condition.`)}else{say(`${cur.n} is one we quote personally. We'll text or call you with an offer.`)}cur={};say("Do you have anything else to add?");opts([["Add another product",pickCat],["That's everything",summary]])};
 const total=()=>items.reduce((a,i)=>a+(i.p?i.p*i.q:0),0);
 const summary=()=>{const t=total(),hasQ=items.some(i=>!i.p);say(`Your quote: ${money(t)}${hasQ?' plus items we quote personally':''}.\nWhat's your name?`);ask("Your name","text",v=>{who.name=v;say("And the best phone number to reach you?");ask("Phone number","tel",v2=>{who.phone=v2;finish()})})};
 const finish=()=>{const lines=items.map(i=>`- ${i.n} x${i.q}, exp ${fmtM(i.e)}${i.p?`, ${money(i.p*i.q)}`:', quote personally'}`).join('\n');const body=`CHAT QUOTE from ${who.name}, ${who.phone}\n${lines}\nTotal offer: ${money(total())}`;say("Thanks, "+who.name+"! Tap below to send this to us. It opens a text message with your quote filled in; just hit send and we'll reach out about shipping.");opts([["Send my quote",()=>{sms(body);say("Your text is ready. Just hit send!")}],["I'd rather get a call",()=>{sms(body+'\nPlease call me.');say("Your text is ready. Hit send and we'll call you.")}]])};
