@@ -31,7 +31,11 @@ nav{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:24px;pa
 .navphone svg{color:#0E8FA0}
 .navphone:hover{color:#0E8FA0}
 nav .logo{margin-right:0;white-space:nowrap}
-nav .navphone{margin-right:auto;padding-left:8px;border-left:2px solid #0B1F331A;margin-left:-4px;padding-left:20px}
+nav .navphone{margin-right:0;padding-left:8px;border-left:2px solid #0B1F331A;margin-left:-4px;padding-left:20px}
+.callnow{display:inline-flex;align-items:center;gap:6px;margin-right:auto;min-height:36px;padding:0 14px;border-radius:999px;background:var(--navy);color:#fff;text-decoration:none;font:700 14px Inter,sans-serif;white-space:nowrap}
+.callnow:hover{background:var(--aqua2)}
+.callnow svg{flex:none}
+@media(max-width:520px){.callnow{width:34px;min-height:34px;padding:0;justify-content:center;background:var(--aqua2)}.callnow span{display:none}}
 @media(max-width:700px){nav{gap:12px}nav .logo{font-size:17px;gap:6px}nav .logo svg{width:22px;height:22px}nav .navphone{font-size:15px;gap:5px;padding-left:12px;margin-left:0}.navphone svg{display:none}nav>.btn{padding:9px 12px;font-size:14px;white-space:nowrap}}
 @media(max-width:420px){nav .logo{font-size:15px}nav .logo svg{display:none}nav .navphone{font-size:14px;padding-left:10px}}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;font:800 22px/1 var(--head);margin-right:auto}
@@ -256,6 +260,7 @@ footer .logo{color:#fff;font-size:20px}
 <nav aria-label="Main">
   <a class="logo" href="#hero"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="12" fill="none" stroke="#0E8FA0" stroke-width="3"/><circle cx="15" cy="15" r="4.5" fill="#9BE15D"/></svg>Sell My <b>Dexcom</b></a>
   <a class="navphone" href="tel:+14434291177"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>(443) 429-1177</a>
+  <a class="callnow" href="tel:+14434291177" aria-label="Call now"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg><span>Call now</span></a>
   <div class="links"><a href="#how">How it works</a><a href="#buy">What we buy</a><a href="#callreq">New to selling?</a></div>
   <a class="btn" href="#quote">Free quote</a>
 </nav>
