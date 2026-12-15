@@ -159,6 +159,8 @@ nav .links a{text-decoration:none}
 .mini .btn{grid-column:1/-1}
 .mini #miniOther,.mini #miniExp,.mini #miniEmail{grid-column:1/-1}
 .mini [hidden]{display:none}
+.mini .consent{grid-column:1/-1;margin:2px 0;color:#C9DBE8}.mini .consent input{height:20px;padding:0}
+.btn:disabled{opacity:.45;cursor:not-allowed}
 .mini .mmsg{grid-column:1/-1;font-size:13px;color:#C9DBE8;margin:0}
 .mini .mmsg:empty{display:none}
 @media(max-width:700px){#stack{opacity:.35}}
@@ -327,6 +329,7 @@ footer p.areas a+a::before{content:"·";display:inline-block;margin:0 10px;opaci
         <input name="qty" inputmode="numeric" placeholder="How many boxes?" aria-label="How many boxes?">
         <input name="exp" id="miniExp" inputmode="numeric" placeholder="Expiration date (MM/YYYY)" aria-label="Expiration date" required>
         <input name="other" id="miniOther" placeholder="What is the product?" aria-label="What is the product?" hidden>
+        <label class="consent"><input type="checkbox" name="consent" required> <span>I authorize Sell My Dexcom to call, text and email me at the phone number and email I provided about my request and selling my supplies, including automated, prerecorded and AI-generated calls and messages. Message and data rates may apply. Reply STOP to opt out of texts.</span></label>
         <button class="btn" type="submit">Get my quote</button>
         <p class="mmsg" role="status"></p>
       </form>
@@ -398,6 +401,7 @@ footer p.areas a+a::before{content:"·";display:inline-block;margin:0 10px;opaci
           <label>Expiration date<input id="exp" type="text" inputmode="numeric" placeholder="MM/YYYY, e.g. 08/2027" required></label>
         </div>
         <p class="offer">Add each product you have. Your offer shows when you generate your invoice.</p>
+        <label class="consent"><input type="checkbox" name="consent" required> <span>I authorize Sell My Dexcom to call, text and email me at the phone number and email I provided about my request and selling my supplies, including automated, prerecorded and AI-generated calls and messages. Message and data rates may apply. Reply STOP to opt out of texts.</span></label>
         <button class="btn" type="submit" style="width:100%;background:var(--navy);color:#fff">Add to invoice</button>
       </form>
       <div class="card2 inv">
@@ -512,6 +516,9 @@ $('#mini').addEventListener('submit',e=>{e.preventDefault();const f=new FormData
  const note=$('#addf .offer');if(note){note.textContent='We filled in your details. Tap "Add to invoice" to add it.';note.style.color='#0E8FA0';note.style.fontWeight='700'}
  $('#quote').scrollIntoView({behavior:'smooth'});setTimeout(()=>pr.focus({preventScroll:true}),700)});
 
+/* lead forms: the submit button stays off until the consent box is checked */
+document.querySelectorAll('form').forEach(f=>{const c=f.querySelector('.consent input'),b=f.querySelector('button[type=submit]');if(!c||!b)return;const s=()=>{b.disabled=!c.checked};c.addEventListener('change',s);f.addEventListener('reset',()=>setTimeout(s));s()});
+
 /* instant quote builder: offers per box; null = we quote it personally. Prices stay hidden until the invoice is generated. */
 const PRICES=[
  ['Dexcom G7 15-day',[['G7 15-day sensor (010, 011, 012, 013)',50]]],
@@ -585,7 +592,7 @@ const exp=()=>{say("What's the expiration date on the box? (Month and year is fi
 const offer=()=>{const pf=priceFor(cur.g,cur.p,cur.e);cur.p=pf.p;items.push(cur);if(pf.short){say(`${cur.n} needs at least ${pf.min} months of dating for an instant offer${pf.ml!=null?`, and this one has about ${Math.max(0,pf.ml)}`:''}. We'll text you a quote within 24 hours.`)}else if(cur.p){say(`Our offer for ${cur.n}: ${money(cur.p)} per box, ${money(cur.p*cur.q)} for ${cur.q}.\nFinal offer depends on a valid expiration date and box condition.`)}else{say(`Not sure if we're taking ${cur.n} right now. We'll call or text you with a quote if it's something we can take.`)}cur={};say("Do you have anything else to add?");opts([["Add another product",pickCat],["That's everything",summary]])};
 const total=()=>items.reduce((a,i)=>a+(i.p?i.p*i.q:0),0);
 const summary=()=>{const t=total(),hasQ=items.some(i=>!i.p);say(`Your quote: ${money(t)}${hasQ?' plus items we quote personally':''}.\nWhat's your name?`);ask("Your name","text",v=>{who.name=v;say("And the best phone number to reach you?");ask("Phone number","tel",v2=>{who.phone=v2;say("And your email?");const getE=v3=>{if(!/^\S+@\S+\.\S+$/.test(v3)){say("That email doesn't look right. Try again?");return ask("Email","email",getE)}who.email=v3;finish()};ask("Email","email",getE)})})};
-const finish=()=>{const lines=items.map(i=>`- ${i.n} x${i.q}, exp ${fmtM(i.e)}${i.p?`, ${money(i.p*i.q)}`:', we will reach out'}`).join('\n');const send=async(call)=>{say('Sending...');try{await mail('Chat quote: '+who.name,{Type:call?'Chat quote - please call':'Chat quote',Name:who.name,Phone:who.phone,email:who.email,Items:lines,'Total offer':money(total())});say(call?"Sent! We'll call you at "+who.phone+" soon.":"Sent! We'll reach out at "+who.phone+" within 24 hours.")}catch(_){say(FAIL)}};say("Thanks, "+who.name+"! Want to send this quote to us?");opts([["Send my quote",()=>send(false)],["I'd rather get a call",()=>send(true)]])};
+const finish=()=>{const lines=items.map(i=>`- ${i.n} x${i.q}, exp ${fmtM(i.e)}${i.p?`, ${money(i.p*i.q)}`:', we will reach out'}`).join('\n');const send=async(call)=>{say('Sending...');try{await mail('Chat quote: '+who.name,{Type:call?'Chat quote - please call':'Chat quote',Name:who.name,Phone:who.phone,email:who.email,Items:lines,'Total offer':money(total()),'Messaging consent (calls, texts, email incl. AI)':'Yes, agreed in chat '+new Date().toLocaleString('en-US',{month:'long',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'})});say(call?"Sent! We'll call you at "+who.phone+" soon.":"Sent! We'll reach out at "+who.phone+" within 24 hours.")}catch(_){say(FAIL)}};say("Thanks, "+who.name+"! Before we send it, please confirm: I authorize Sell My Dexcom to call, text and email me at the phone number and email I provided about my request and selling my supplies, including automated, prerecorded and AI-generated calls and messages. Message and data rates may apply. Reply STOP to opt out of texts.");opts([["I agree",()=>{say("Want to send this quote to us?");opts([["Send my quote",()=>send(false)],["I'd rather get a call",()=>send(true)]])}]])};
 const open=v=>{box.hidden=!v;btn.setAttribute('aria-expanded',v);const d=btn.querySelector('.dot');if(d)d.remove();if(v&&!started){started=true;start()}};
 btn.onclick=()=>open(box.hidden);$('#qa-x').onclick=()=>open(false);
 })();
