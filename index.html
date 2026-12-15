@@ -145,7 +145,7 @@ nav .links a{text-decoration:none}
 .mini{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:18px;max-width:520px;background:#ffffff14!important;border:1px solid #ffffff26!important;border-radius:16px!important;padding:12px!important;backdrop-filter:blur(6px)}
 .mini input,.mini select{font:inherit;font-size:15px;height:44px;border:0;border-radius:10px;padding:0 12px;background:#fff;color:#0B1F33}
 .mini .btn{grid-column:1/-1}
-.mini #miniOther,.mini #miniExp{grid-column:1/-1}
+.mini #miniOther,.mini #miniExp,.mini #miniEmail{grid-column:1/-1}
 .mini [hidden]{display:none}
 .mini .mmsg{grid-column:1/-1;font-size:13px;color:#C9DBE8;margin:0}
 .mini .mmsg:empty{display:none}
@@ -270,6 +270,7 @@ footer .logo{color:#fff;font-size:20px}
       <form class="mini" id="mini">
         <input name="name" placeholder="Your name" aria-label="Your name" required autocomplete="name">
         <input name="phone" type="tel" placeholder="Phone" aria-label="Phone" required autocomplete="tel">
+        <input name="email" id="miniEmail" type="email" placeholder="Email" aria-label="Email" required autocomplete="email">
         <select name="product" aria-label="What are you selling?" required><option value="" disabled selected>Select your product</option><option>Dexcom G7</option><option>Dexcom G6</option><option>Omnipod 5</option><option>Omnipod DASH</option><option>FreeStyle Libre</option><option>Test strips</option><option>Other</option></select>
         <input name="qty" inputmode="numeric" placeholder="How many boxes?" aria-label="How many boxes?">
         <input name="exp" id="miniExp" inputmode="numeric" placeholder="Expiration date (MM/YYYY)" aria-label="Expiration date" required>
@@ -338,6 +339,7 @@ footer .logo{color:#fff;font-size:20px}
         <div class="bgrid" style="margin-top:14px">
           <label>Your name<input id="cname" required autocomplete="name"></label>
           <label>Phone<input id="cphone" type="tel" required autocomplete="tel"></label>
+          <label class="full">Email<input id="cemail" type="email" required autocomplete="email"></label>
           <label class="full">Product<select id="prod" required></select></label>
           <label class="full" id="prodOtherL" hidden>What is the product?<input id="prodOther" placeholder="Type the product name"></label>
           <label>How many boxes?<input id="qty" type="number" min="1" value="1" required></label>
@@ -364,7 +366,6 @@ footer .logo{color:#fff;font-size:20px}
             <label class="full">Street address<input name="street" required autocomplete="street-address"></label>
             <label>City<input name="city" required autocomplete="address-level2"></label>
             <label>State and ZIP<input name="statezip" required placeholder="MD 21201" autocomplete="postal-code"></label>
-            <label class="full">Email (for your invoice copy and shipping label)<input name="email" type="email" required autocomplete="email"></label>
             <fieldset class="full ship"><legend>Ship with</legend><label><input type="radio" name="carrier" value="UPS" required> UPS</label><label><input type="radio" name="carrier" value="USPS"> USPS</label></fieldset>
             <fieldset class="full ship pay"><legend>How would you like to receive payment?</legend>
               <label><input type="radio" name="pay" value="PayPal (Goods &amp; Services)" required> PayPal Goods &amp; Services <em>instant</em></label>
@@ -389,6 +390,7 @@ footer .logo{color:#fff;font-size:20px}
       <div class="bgrid" style="margin-top:14px">
         <label>Name<input name="name" required autocomplete="name"></label>
         <label>Phone number<input name="phone" type="tel" required autocomplete="tel"></label>
+        <label class="full">Email<input name="email" type="email" required autocomplete="email"></label>
         <label class="full">Best time to reach you<input name="when" required placeholder="Weekdays after 5pm"></label>
       </div>
       <button class="btn" type="submit" style="width:100%;margin-top:14px;background:var(--navy);color:#fff">Request a call</button>
@@ -439,7 +441,7 @@ $('#cards').innerHTML=cards.map(c=>`<article class="card"><div class="art" style
 
 (()=>{const sel=$('#mini select'),o=$('#miniOther');sel.addEventListener('change',()=>{const on=sel.value.startsWith('Something else');o.hidden=!on;o.required=on;if(on)o.focus()})})();
 $('#mini').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target);
- $('#cname').value=f.get('name')||'';$('#cphone').value=f.get('phone')||'';$('#qty').value=Math.max(1,parseInt(f.get('qty'))||1);$('#exp').value=f.get('exp')||'';
+ $('#cname').value=f.get('name')||'';$('#cemail').value=f.get('email')||'';$('#cphone').value=f.get('phone')||'';$('#qty').value=Math.max(1,parseInt(f.get('qty'))||1);$('#exp').value=f.get('exp')||'';
  const pr=$('#prod');pr.value=f.get('product');pr.dispatchEvent(new Event('change'));
  if(String(f.get('product')).startsWith('Something else')&&f.get('other'))$('#prodOther').value=f.get('other');
  const note=$('#addf .offer');if(note){note.textContent='We filled in your details. Tap "Add to invoice" to add it.';note.style.color='#0E8FA0';note.style.fontWeight='700'}
@@ -478,7 +480,7 @@ const ungen=()=>{if(gen){gen=false;$('#submsg').textContent='Your list changed. 
 $('#lines').addEventListener('click',e=>{const b=e.target.closest('button');if(b){inv.splice(+b.dataset.i,1);ungen();draw()}});
 const isOther=()=>prod.value.startsWith('Something else');prod.addEventListener('change',()=>{const o=isOther();$('#prodOtherL').hidden=!o;$('#prodOther').required=o;if(o)$('#prodOther').focus()});
 $('#addf').addEventListener('submit',e=>{e.preventDefault();const oth=isOther()?$('#prodOther').value.trim():'';inv.push({n:oth?('Other: '+oth):prod.value,q:Math.max(1,parseInt($('#qty').value)||1),e:$('#exp').value,...priceFor(GRPOF[prod.value],ALL[prod.value],$('#exp').value)});ungen();draw();prod.selectedIndex=0;$('#qty').value=1;$('#exp').value='';$('#prodOther').value='';$('#prodOtherL').hidden=true;$('#prodOther').required=false;$('#addh').textContent='Do you have any more products?';const nt=$('#addf .offer');if(nt){nt.textContent='Add another one, or tap "Generate my invoice" when you\'re done.';nt.style.color='';nt.style.fontWeight=''}const af=$('#addf');af.classList.remove('more');void af.offsetWidth;af.classList.add('more')});
-$('#contact').addEventListener('submit',e=>{e.preventDefault();if(!inv.length){$('#submsg').textContent='Add at least one product first.';return}who={name:$('#cname').value.trim(),phone:$('#cphone').value.trim()};if(!who.name||!who.phone){$('#submsg').textContent='Add your name and phone on the left first.';$('#cname').focus();return}gen=true;$('#submsg').textContent='';draw()});
+$('#contact').addEventListener('submit',e=>{e.preventDefault();if(!inv.length){$('#submsg').textContent='Add at least one product first.';return}who={name:$('#cname').value.trim(),phone:$('#cphone').value.trim(),email:$('#cemail').value.trim()};if(!who.name||!who.phone||!who.email){$('#submsg').textContent='Add your name, phone and email on the left first.';toast('Almost there','Add your name, phone and email first.',true);$('#cname').focus();return}gen=true;$('#submsg').textContent='';draw()});
 const itemsText=()=>inv.map(l=>`- ${l.n}: ${l.q} box${l.q>1?'es':''}, exp ${fmtExp(l.e)}, ${l.p==null?'quote':money(l.p)+' each = '+money(l.p*l.q)}`).join('\n');
 document.querySelectorAll('.grp li[data-img]').forEach(li=>{const u=(window.BOXIMG||{})[li.dataset.img];if(u){li.tabIndex=0;li.insertAdjacentHTML('beforeend','<span class="pop" aria-hidden="true"><img src="'+u+'" alt=""></span>')}});
 
@@ -517,17 +519,17 @@ const qty=()=>{say("How many boxes do you have?");ask("Number of boxes","number"
 const exp=()=>{say("What's the expiration date on the box? (Month and year is fine.)");ask("MM/YYYY, e.g. 08/2027","text",v=>{cur.e=v;offer()})};
 const offer=()=>{const pf=priceFor(cur.g,cur.p,cur.e);cur.p=pf.p;items.push(cur);if(pf.short){say(`${cur.n} needs at least ${pf.min} months of dating for an instant offer${pf.ml!=null?`, and this one has about ${Math.max(0,pf.ml)}`:''}. We'll text you a quote within 24 hours.`)}else if(cur.p){say(`Our offer for ${cur.n}: ${money(cur.p)} per box, ${money(cur.p*cur.q)} for ${cur.q}.\nFinal offer depends on a valid expiration date and box condition.`)}else{say(`${cur.n} is one we quote personally. We'll text or call you with an offer.`)}cur={};say("Do you have anything else to add?");opts([["Add another product",pickCat],["That's everything",summary]])};
 const total=()=>items.reduce((a,i)=>a+(i.p?i.p*i.q:0),0);
-const summary=()=>{const t=total(),hasQ=items.some(i=>!i.p);say(`Your quote: ${money(t)}${hasQ?' plus items we quote personally':''}.\nWhat's your name?`);ask("Your name","text",v=>{who.name=v;say("And the best phone number to reach you?");ask("Phone number","tel",v2=>{who.phone=v2;finish()})})};
-const finish=()=>{const lines=items.map(i=>`- ${i.n} x${i.q}, exp ${fmtM(i.e)}${i.p?`, ${money(i.p*i.q)}`:', we will reach out'}`).join('\n');const send=async(call)=>{say('Sending...');try{await mail('Chat quote: '+who.name,{Type:call?'Chat quote - please call':'Chat quote',Name:who.name,Phone:who.phone,Items:lines,'Total offer':money(total())});say(call?"Sent! We'll call you at "+who.phone+" soon.":"Sent! We'll reach out at "+who.phone+" within 24 hours.")}catch(_){say(FAIL)}};say("Thanks, "+who.name+"! Want to send this quote to us?");opts([["Send my quote",()=>send(false)],["I'd rather get a call",()=>send(true)]])};
+const summary=()=>{const t=total(),hasQ=items.some(i=>!i.p);say(`Your quote: ${money(t)}${hasQ?' plus items we quote personally':''}.\nWhat's your name?`);ask("Your name","text",v=>{who.name=v;say("And the best phone number to reach you?");ask("Phone number","tel",v2=>{who.phone=v2;say("And your email?");const getE=v3=>{if(!/^\S+@\S+\.\S+$/.test(v3)){say("That email doesn't look right. Try again?");return ask("Email","email",getE)}who.email=v3;finish()};ask("Email","email",getE)})})};
+const finish=()=>{const lines=items.map(i=>`- ${i.n} x${i.q}, exp ${fmtM(i.e)}${i.p?`, ${money(i.p*i.q)}`:', we will reach out'}`).join('\n');const send=async(call)=>{say('Sending...');try{await mail('Chat quote: '+who.name,{Type:call?'Chat quote - please call':'Chat quote',Name:who.name,Phone:who.phone,email:who.email,Items:lines,'Total offer':money(total())});say(call?"Sent! We'll call you at "+who.phone+" soon.":"Sent! We'll reach out at "+who.phone+" within 24 hours.")}catch(_){say(FAIL)}};say("Thanks, "+who.name+"! Want to send this quote to us?");opts([["Send my quote",()=>send(false)],["I'd rather get a call",()=>send(true)]])};
 const open=v=>{box.hidden=!v;btn.setAttribute('aria-expanded',v);const d=btn.querySelector('.dot');if(d)d.remove();if(v&&!started){started=true;start()}};
 btn.onclick=()=>open(box.hidden);$('#qa-x').onclick=()=>open(false);
 })();
 
-$('#callreq').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target),m=e.target.querySelector('.crmsg'),b=e.target.querySelector('button');b.disabled=true;m.textContent='Sending...';try{await mail('Call request: '+f.get('name'),{Type:'Call request (first-time seller)',Name:f.get('name'),Phone:f.get('phone'),'Best time':f.get('when')});m.textContent="Thanks! We'll call you at "+f.get('phone')+'.';toast('Request sent!',"We'll call you at "+f.get('phone')+'.');e.target.reset()}catch(_){m.textContent=FAIL;toast('Not sent',FAIL,true)}b.disabled=false});
+$('#callreq').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target),m=e.target.querySelector('.crmsg'),b=e.target.querySelector('button');b.disabled=true;m.textContent='Sending...';try{await mail('Call request: '+f.get('name'),{Type:'Call request (first-time seller)',Name:f.get('name'),Phone:f.get('phone'),email:f.get('email'),'Best time':f.get('when')});m.textContent="Thanks! We'll call you at "+f.get('phone')+'.';toast('Request sent!',"We'll call you at "+f.get('phone')+'.');e.target.reset()}catch(_){m.textContent=FAIL;toast('Not sent',FAIL,true)}b.disabled=false});
 $('#yes').addEventListener('click',()=>{show('#shipf',true);$('#shipf').scrollIntoView({behavior:'smooth',block:'center'})});
-$('#no').addEventListener('click',async()=>{const m=$('#submsg');m.textContent='Sending...';try{await mail('Heck no on '+invno+': call '+who.name,{Type:'Offer declined (Heck no!) - please call',Invoice:invno,Name:who.name,Phone:who.phone,Items:itemsText(),'Offered total':$('#total').innerText});m.textContent="Got it. We'll call you at "+who.phone+" to talk it over.";toast('Sent!',"We'll call you at "+who.phone+".")}catch(_){m.textContent=FAIL;toast('Not sent',FAIL,true)}});
+$('#no').addEventListener('click',async()=>{const m=$('#submsg');m.textContent='Sending...';try{await mail('Heck no on '+invno+': call '+who.name,{Type:'Offer declined (Heck no!) - please call',Invoice:invno,Name:who.name,Phone:who.phone,email:who.email,Items:itemsText(),'Offered total':$('#total').innerText});m.textContent="Got it. We'll call you at "+who.phone+" to talk it over.";toast('Sent!',"We'll call you at "+who.phone+".")}catch(_){m.textContent=FAIL;toast('Not sent',FAIL,true)}});
 (()=>{const f=$('#shipf');f.addEventListener('change',e=>{if(e.target.name!=='pay')return;const v=e.target.value;$('#payhT').textContent=v==='Check'?'Name to put on the check':'Your '+v.split(' (')[0]+' username, email or phone'})})();
-$('#shipf').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target),m=$('#submsg'),b=e.target.querySelector('button[type=submit]');const d={name:who.name,phone:who.phone,email:f.get('email'),addr:`${f.get('street')}, ${f.get('city')}, ${f.get('statezip')}`,carrier:f.get('carrier'),pay:f.get('pay'),payh:f.get('payh'),total:$('#total').innerText.replace(/\n+/g,' ')};b.disabled=true;m.textContent='Sending your invoice...';
+$('#shipf').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target),m=$('#submsg'),b=e.target.querySelector('button[type=submit]');const d={name:who.name,phone:who.phone,email:who.email,addr:`${f.get('street')}, ${f.get('city')}, ${f.get('statezip')}`,carrier:f.get('carrier'),pay:f.get('pay'),payh:f.get('payh'),total:$('#total').innerText.replace(/\n+/g,' ')};b.disabled=true;m.textContent='Sending your invoice...';
  try{await mail('Invoice '+invno+' submitted: '+d.name,{Type:'Invoice submitted - needs approval',Invoice:invno,Name:d.name,Phone:d.phone,email:d.email,'Ship from':d.addr,Carrier:d.carrier,Payment:d.pay+' - '+d.payh,Items:itemsText(),Total:d.total});m.textContent='';showDoc(d)}catch(_){m.textContent=FAIL;toast('Not sent',FAIL,true)}b.disabled=false});
 function showDoc(d){const today=new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});const rows=inv.map(l=>`<tr><td>${esc(l.n)}<small>exp ${esc(fmtExp(l.e))}</small></td><td>${l.q}</td><td>${l.p==null?'We will reach out':money(l.p)}</td><td>${l.p==null?'—':money(l.p*l.q)}</td></tr>`).join('');
  const el=$('#invdoc');el.innerHTML=`<div class="sheet"><div class="sent"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Invoice sent! We'll be in touch within 24 hours.</div><div class="dhead"><div class="dlogo"><svg width="34" height="34" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="12" fill="none" stroke="#0E8FA0" stroke-width="3"/><circle cx="15" cy="15" r="4.5" fill="#9BE15D"/></svg>Sell My <b>Dexcom</b></div><div class="dmeta"><b>INVOICE</b><span>${invno}</span><span>${today}</span><span class="dstat">Pending approval</span></div></div>
