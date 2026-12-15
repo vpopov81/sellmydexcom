@@ -107,7 +107,7 @@ nav .links a{text-decoration:none}
 .mini{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:18px;max-width:520px;background:#ffffff14!important;border:1px solid #ffffff26!important;border-radius:16px!important;padding:12px!important;backdrop-filter:blur(6px)}
 .mini input,.mini select{font:inherit;font-size:15px;height:44px;border:0;border-radius:10px;padding:0 12px;background:#fff;color:#0B1F33}
 .mini .btn{grid-column:1/-1}
-.mini #miniOther{grid-column:1/-1}
+.mini #miniOther,.mini #miniExp{grid-column:1/-1}
 .mini [hidden]{display:none}
 .mini .mmsg{grid-column:1/-1;font-size:13px;color:#C9DBE8;margin:0}
 .mini .mmsg:empty{display:none}
@@ -234,6 +234,7 @@ footer .logo{color:#fff;font-size:20px}
         <input name="phone" type="tel" placeholder="Phone" aria-label="Phone" required autocomplete="tel">
         <select name="product" aria-label="What are you selling?" required><option value="" disabled selected>Select your product</option><option>Dexcom G7</option><option>Dexcom G6</option><option>Omnipod 5</option><option>Omnipod DASH</option><option>FreeStyle Libre</option><option>Test strips</option><option>Other</option></select>
         <input name="qty" inputmode="numeric" placeholder="How many boxes?" aria-label="How many boxes?">
+        <input name="exp" id="miniExp" inputmode="numeric" placeholder="Expiration date (MM/YYYY)" aria-label="Expiration date" required>
         <input name="other" id="miniOther" placeholder="What is the product?" aria-label="What is the product?" hidden>
         <button class="btn" type="submit">Get my quote</button>
         <p class="mmsg" role="status"></p>
@@ -387,7 +388,7 @@ const cards=[
 $('#cards').innerHTML=cards.map(c=>`<article class="card"><div class="art" style="background:${c.bg}">${c.photo?`<img class="photo" src="${c.photo}" alt="Test strip boxes">`:(c.img?c.l.slice(0,1):c.l).map((s,i)=>`<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" data-depth="${[0.03,0.09,0.16][i]}" aria-hidden="true">${s}</svg>`).join('')}${!c.photo&&c.img&&window.BOXIMG?`<img class="mock" src="${BOXIMG[c.img]}" data-depth="0.1" alt="${c.n} box">`:''}</div><span class="tag">${c.t}</span><h3>${c.n}</h3><p>${c.d}</p></article>`).join('');
 
 (()=>{const sel=$('#mini select'),o=$('#miniOther');sel.addEventListener('change',()=>{const on=sel.value==='Other';o.hidden=!on;o.required=on;if(on)o.focus()})})();
-$('#mini').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target);const body=`Quote request from ${f.get('name')}, ${f.get('phone')}. Product: ${f.get('product')==='Other'&&f.get('other')?'Other: '+f.get('other'):f.get('product')}. Boxes: ${f.get('qty')||'n/a'}.`;location.href='sms:'+PHONE.replace(/[^0-9+]/g,'')+'?&body='+encodeURIComponent(body);e.target.querySelector('.mmsg').textContent='Your text message is ready. Just hit send.'});
+$('#mini').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target);const body=`Quote request from ${f.get('name')}, ${f.get('phone')}. Product: ${f.get('product')==='Other'&&f.get('other')?'Other: '+f.get('other'):f.get('product')}. Boxes: ${f.get('qty')||'n/a'}. Expiration: ${f.get('exp')}.`;location.href='sms:'+PHONE.replace(/[^0-9+]/g,'')+'?&body='+encodeURIComponent(body);e.target.querySelector('.mmsg').textContent='Your text message is ready. Just hit send.'});
 
 /* instant quote builder: offers per box; null = we quote it personally. Prices stay hidden until the invoice is generated. */
 const PRICES=[
