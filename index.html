@@ -388,7 +388,12 @@ const cards=[
 $('#cards').innerHTML=cards.map(c=>`<article class="card"><div class="art" style="background:${c.bg}">${c.photo?`<img class="photo" src="${c.photo}" alt="Test strip boxes">`:(c.img?c.l.slice(0,1):c.l).map((s,i)=>`<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" data-depth="${[0.03,0.09,0.16][i]}" aria-hidden="true">${s}</svg>`).join('')}${!c.photo&&c.img&&window.BOXIMG?`<img class="mock" src="${BOXIMG[c.img]}" data-depth="0.1" alt="${c.n} box">`:''}</div><span class="tag">${c.t}</span><h3>${c.n}</h3><p>${c.d}</p></article>`).join('');
 
 (()=>{const sel=$('#mini select'),o=$('#miniOther');sel.addEventListener('change',()=>{const on=sel.value==='Other';o.hidden=!on;o.required=on;if(on)o.focus()})})();
-$('#mini').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target);const body=`Quote request from ${f.get('name')}, ${f.get('phone')}. Product: ${f.get('product')==='Other'&&f.get('other')?'Other: '+f.get('other'):f.get('product')}. Boxes: ${f.get('qty')||'n/a'}. Expiration: ${f.get('exp')}.`;location.href='sms:'+PHONE.replace(/[^0-9+]/g,'')+'?&body='+encodeURIComponent(body);e.target.querySelector('.mmsg').textContent='Your text message is ready. Just hit send.'});
+$('#mini').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target);const MAP={'Dexcom G7':'G7 15-day','Dexcom G6':'G6 sensors','Omnipod 5':'Omnipod 5 pods','Omnipod DASH':'Omnipod DASH 10-pack','FreeStyle Libre':'Libre 3 Plus','Test strips':'FreeStyle Lite 50ct','Other':'Something else'};
+ $('#cname').value=f.get('name')||'';$('#cphone').value=f.get('phone')||'';$('#qty').value=Math.max(1,parseInt(f.get('qty'))||1);$('#exp').value=f.get('exp')||'';
+ const want=MAP[f.get('product')];const pr=$('#prod');const o=[...pr.options].find(x=>want&&x.text.startsWith(want));if(o){pr.value=o.value;pr.dispatchEvent(new Event('change'))}
+ if(f.get('product')==='Other'&&f.get('other'))$('#prodOther').value=f.get('other');
+ const note=$('#addf .offer');if(note){note.textContent='We filled in your details. Check that the exact product is right, then tap "Add to invoice".';note.style.color='#0E8FA0';note.style.fontWeight='700'}
+ $('#quote').scrollIntoView({behavior:'smooth'});setTimeout(()=>pr.focus({preventScroll:true}),700)});
 
 /* instant quote builder: offers per box; null = we quote it personally. Prices stay hidden until the invoice is generated. */
 const PRICES=[
