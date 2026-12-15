@@ -233,7 +233,7 @@ form{background:#fff;border:1px solid var(--line);border-radius:24px;padding:cla
 .samrow{display:grid;grid-template-columns:minmax(0,300px) minmax(0,560px);gap:clamp(20px,3vw,32px);align-items:center;margin-top:28px}
 .samvid{position:relative;border-radius:24px;overflow:hidden;background:#0B1F33;aspect-ratio:9/16}
 .samvid video{display:block;width:100%;height:100%;object-fit:cover}
-.samun{position:absolute;left:50%;top:14px;transform:translateX(-50%);border:0;border-radius:999px;padding:8px 14px;background:#0B1F33E6;color:#fff;font:700 14px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+.samun{position:absolute;left:50%;top:14px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:7px;border:0;border-radius:999px;padding:8px 14px;background:#0B1F33E6;color:#fff;font:700 14px Inter,sans-serif;cursor:pointer;white-space:nowrap}
 .samun[hidden]{display:none}
 #callreq.crsm{padding:clamp(18px,2.4vw,26px)}
 #callreq.crsm .bgrid{gap:10px}
@@ -406,7 +406,7 @@ footer .logo{color:#fff;font-size:20px}
     <div class="samrow">
     <div class="samvid">
       <video id="samvid" src="sam.mp4" poster="sam-poster.jpg" controls playsinline muted preload="metadata" aria-label="Video: get a call from Sam"></video>
-      <button type="button" class="samun" id="samun" hidden>&#128263; Click to unmute</button>
+      <button type="button" class="samun" id="samun" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><line x1="16" y1="9" x2="22" y2="15"/><line x1="22" y1="9" x2="16" y2="15"/></svg> Click to unmute</button>
     </div>
     <form id="callreq" class="card2 crsm" style="scroll-margin-top:90px">
       <h3 style="font-size:21px">Call request</h3>
