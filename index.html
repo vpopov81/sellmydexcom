@@ -71,6 +71,32 @@ nav .links a{text-decoration:none}
 #addf.more #addh{color:var(--aqua2)}
 #total.tword{font-size:17px;line-height:1.3;text-align:right;max-width:65%}
 #total.tword small{display:block;font-size:13px;font-weight:500;color:var(--muted);margin-top:4px}
+
+#invdoc{position:fixed;inset:0;z-index:80;background:#0B1F33CC;overflow:auto;padding:24px 16px}
+#invdoc[hidden]{display:none}
+#invdoc .sheet{max-width:760px;margin:0 auto;background:#fff;color:#0B1F33;border-radius:16px;padding:clamp(20px,4vw,44px);box-shadow:0 20px 60px #0009}
+#invdoc .dhead{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:3px solid #9BE15D;padding-bottom:18px}
+#invdoc .dlogo{display:flex;align-items:center;gap:10px;font:800 24px var(--head)}#invdoc .dlogo b{color:#0E8FA0}
+#invdoc .dmeta{text-align:right;display:flex;flex-direction:column;gap:2px;font-size:14px;color:#4B5D6E}#invdoc .dmeta b{font:800 22px var(--head);color:#0B1F33;letter-spacing:.06em}
+#invdoc .dstat{margin-top:4px;align-self:flex-end;background:#FFF4D6;color:#8A5A00;font-weight:700;font-size:12px;padding:3px 10px;border-radius:999px}
+#invdoc .dparties{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:20px 0;font-size:15px;line-height:1.5}
+#invdoc h5{margin:0 0 4px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#0E8FA0}
+#invdoc table{width:100%;border-collapse:collapse;font-size:15px}#invdoc th{text-align:left;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#4B5D6E;border-bottom:1px solid #DCE6EC;padding:8px 6px}
+#invdoc td{padding:10px 6px;border-bottom:1px solid #EEF3F6;vertical-align:top}#invdoc td small{display:block;color:#4B5D6E;font-size:12px}#invdoc th:nth-child(n+2),#invdoc td:nth-child(n+2){text-align:right;white-space:nowrap}
+#invdoc .dtot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px;padding:14px 16px;background:#F0FAE6;border-radius:12px;font-weight:700}#invdoc .dtot b{font:800 20px var(--head);text-align:right}
+#invdoc .dnext{font-size:15px;margin:18px 0 0;line-height:1.5;padding:12px 14px;border-left:4px solid #0E8FA0;background:#F4F8FA;border-radius:6px}
+#invdoc .dpay{font-size:15px;margin:16px 0 0}
+#invdoc .dnote{font-size:13px;color:#4B5D6E;margin:12px 0 0;line-height:1.5}
+#invdoc .dbtns{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}#invdoc .ghost2{background:#fff;border:2px solid #0B1F33;color:#0B1F33}
+@media(max-width:560px){#invdoc .dparties{grid-template-columns:1fr}}
+@media print{body>*:not(#invdoc){display:none!important}#invdoc{position:static;background:#fff;padding:0}#invdoc .sheet{box-shadow:none;max-width:none}#invdoc .dbtns{display:none}}
+.ship.pay{display:grid!important;grid-template-columns:1fr 1fr;gap:10px 18px}
+.ship.pay legend{float:none;grid-column:1/-1;margin:0 0 2px;padding:0}
+.ship.pay label{min-height:36px;justify-content:flex-start}
+.ship.pay label{display:flex;align-items:center;gap:6px;margin:0}
+@media(max-width:560px){.ship.pay{grid-template-columns:1fr}}
+.ship.pay em{font-style:normal;font-size:11px;font-weight:700;background:#E6F6E0;color:#2F6B12;padding:2px 7px;border-radius:999px;margin-left:4px}
+.paynote{margin:-2px 0 0}
 /* layered hero */
 #hero{height:250vh;position:relative}
 .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:radial-gradient(120% 90% at 70% 30%,#16466B 0%,var(--navy) 60%)}
@@ -331,7 +357,17 @@ footer .logo{color:#fff;font-size:20px}
             <label class="full">Street address<input name="street" required autocomplete="street-address"></label>
             <label>City<input name="city" required autocomplete="address-level2"></label>
             <label>State and ZIP<input name="statezip" required placeholder="MD 21201" autocomplete="postal-code"></label>
+            <label class="full">Email (for your invoice copy and shipping label)<input name="email" type="email" required autocomplete="email"></label>
             <fieldset class="full ship"><legend>Ship with</legend><label><input type="radio" name="carrier" value="UPS" required> UPS</label><label><input type="radio" name="carrier" value="USPS"> USPS</label></fieldset>
+            <fieldset class="full ship pay"><legend>How would you like to receive payment?</legend>
+              <label><input type="radio" name="pay" value="PayPal (Goods &amp; Services)" required> PayPal Goods &amp; Services <em>instant</em></label>
+              <label><input type="radio" name="pay" value="Venmo (Goods &amp; Services)"> Venmo Goods &amp; Services <em>instant</em></label>
+              <label><input type="radio" name="pay" value="Cash App"> Cash App</label>
+              <label><input type="radio" name="pay" value="Zelle"> Zelle</label>
+              <label><input type="radio" name="pay" value="Check"> Check</label>
+            </fieldset>
+            <p class="full small2 paynote">PayPal and Venmo Goods &amp; Services are paid instantly when your invoice is approved. Cash App, Zelle and check are paid after we receive your package.</p>
+            <label class="full" id="payhL">Your <span id="payhN">payment</span> username, email or phone<input name="payh" id="payh" required></label>
           </div>
           <p class="small2" style="margin-top:10px">We'll send you a prepaid ground shipping label for the carrier you pick.</p>
           <button class="btn" type="submit" style="width:100%">Send my invoice</button>
@@ -362,6 +398,7 @@ footer .logo{color:#fff;font-size:20px}
   </div>
 </footer>
 
+<div id="invdoc" hidden role="dialog" aria-label="Your invoice"></div>
 <button id="qa-btn" type="button" aria-label="Open quote assistant" aria-expanded="false"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/></svg><span class="dot"></span></button>
 <section id="qa" hidden aria-label="Quote assistant">
   <header><svg width="28" height="28" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="12" fill="none" stroke="#22C3D6" stroke-width="3"/><circle cx="15" cy="15" r="4.5" fill="#9BE15D"/></svg><div><b>Quote assistant</b><small>Sell My Dexcom</small></div><button type="button" id="qa-x" aria-label="Close">&times;</button></header>
@@ -446,6 +483,12 @@ const parseExp=v=>{v=(v||'').trim().toLowerCase();let m,y,r;
  else return null;if(y<100)y+=2000;if(m<1||m>12)return null;return{y,m}};
 const monthsLeft=v=>{const d=parseExp(v);if(!d)return null;const n=new Date();return (d.y-n.getFullYear())*12+(d.m-(n.getMonth()+1))};
 const priceFor=(g,price,exp)=>{const min=MINMO(g);if(price==null||!min)return{p:price,short:false};const ml=monthsLeft(exp);if(ml==null||ml<min)return{p:null,short:true,min,ml};return{p:price,short:false}};
+
+/* form delivery to the owner's inbox via Formspree. Set FORM_ID to the form's ID from formspree.io. */
+const FORM_ID='xnpvvbpg';
+const mail=async(subject,data)=>{if(!/^[A-Za-z0-9]{6,}$/.test(FORM_ID)||FORM_ID==='FORM_ID_HERE')throw new Error('not set up');const r=await fetch('https://formspree.io/f/'+FORM_ID,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(Object.assign({_subject:subject},data))});let j={};try{j=await r.json()}catch(_){}if(!r.ok||j.ok===false)throw new Error('failed');return j};
+const FAIL="Sorry, that didn't go through. Please call or text (443) 429-1177 and we'll take care of you.";
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const sms=body=>{location.href='sms:'+PHONE.replace(/[^0-9+]/g,'')+'?&body='+encodeURIComponent(body)};
 /* quote assistant: scripted, no AI */
 (()=>{const box=$('#qa'),btn=$('#qa-btn'),log=$('#qa-log'),f=$('#qa-f'),inp=$('#qa-in');let started=false,onIn=null;const items=[];let cur={},who={};
@@ -463,15 +506,26 @@ const exp=()=>{say("What's the expiration date on the box? (Month and year is fi
 const offer=()=>{const pf=priceFor(cur.g,cur.p,cur.e);cur.p=pf.p;items.push(cur);if(pf.short){say(`${cur.n} needs at least ${pf.min} months of dating for an instant offer${pf.ml!=null?`, and this one has about ${Math.max(0,pf.ml)}`:''}. We'll text you a quote within 24 hours.`)}else if(cur.p){say(`Our offer for ${cur.n}: ${money(cur.p)} per box, ${money(cur.p*cur.q)} for ${cur.q}.\nFinal offer depends on a valid expiration date and box condition.`)}else{say(`${cur.n} is one we quote personally. We'll text or call you with an offer.`)}cur={};say("Do you have anything else to add?");opts([["Add another product",pickCat],["That's everything",summary]])};
 const total=()=>items.reduce((a,i)=>a+(i.p?i.p*i.q:0),0);
 const summary=()=>{const t=total(),hasQ=items.some(i=>!i.p);say(`Your quote: ${money(t)}${hasQ?' plus items we quote personally':''}.\nWhat's your name?`);ask("Your name","text",v=>{who.name=v;say("And the best phone number to reach you?");ask("Phone number","tel",v2=>{who.phone=v2;finish()})})};
-const finish=()=>{const lines=items.map(i=>`- ${i.n} x${i.q}, exp ${fmtM(i.e)}${i.p?`, ${money(i.p*i.q)}`:', quote personally'}`).join('\n');const body=`CHAT QUOTE from ${who.name}, ${who.phone}\n${lines}\nTotal offer: ${money(total())}`;say("Thanks, "+who.name+"! Tap below to send this to us. It opens a text message with your quote filled in; just hit send and we'll reach out about shipping.");opts([["Send my quote",()=>{sms(body);say("Your text is ready. Just hit send!")}],["I'd rather get a call",()=>{sms(body+'\nPlease call me.');say("Your text is ready. Hit send and we'll call you.")}]])};
+const finish=()=>{const lines=items.map(i=>`- ${i.n} x${i.q}, exp ${fmtM(i.e)}${i.p?`, ${money(i.p*i.q)}`:', we will reach out'}`).join('\n');const send=async(call)=>{say('Sending...');try{await mail('Chat quote: '+who.name,{Type:call?'Chat quote - please call':'Chat quote',Name:who.name,Phone:who.phone,Items:lines,'Total offer':money(total())});say(call?"Sent! We'll call you at "+who.phone+" soon.":"Sent! We'll reach out at "+who.phone+" within 24 hours.")}catch(_){say(FAIL)}};say("Thanks, "+who.name+"! Want to send this quote to us?");opts([["Send my quote",()=>send(false)],["I'd rather get a call",()=>send(true)]])};
 const open=v=>{box.hidden=!v;btn.setAttribute('aria-expanded',v);const d=btn.querySelector('.dot');if(d)d.remove();if(v&&!started){started=true;start()}};
 btn.onclick=()=>open(box.hidden);$('#qa-x').onclick=()=>open(false);
 })();
 
-$('#callreq').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target);sms(`CALL REQUEST from ${f.get('name')}, ${f.get('phone')}. Best time to reach: ${f.get('when')}. First-time seller.`);e.target.querySelector('.crmsg').textContent='Your text message is ready. Just hit send and we\'ll call you.'});
+$('#callreq').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target),m=e.target.querySelector('.crmsg'),b=e.target.querySelector('button');b.disabled=true;m.textContent='Sending...';try{await mail('Call request: '+f.get('name'),{Type:'Call request (first-time seller)',Name:f.get('name'),Phone:f.get('phone'),'Best time':f.get('when')});m.textContent="Thanks! We'll call you at "+f.get('phone')+'.';e.target.reset()}catch(_){m.textContent=FAIL}b.disabled=false});
 $('#yes').addEventListener('click',()=>{show('#shipf',true);$('#shipf').scrollIntoView({behavior:'smooth',block:'center'})});
-$('#no').addEventListener('click',()=>{sms(`HECK NO on invoice ${invno}. Please call ${who.name} at ${who.phone}.\n${itemsText()}\nOffered total: ${$('#total').textContent}`);$('#submsg').textContent="Got it. Hit send on the text and we'll call you to talk it over."});
-$('#shipf').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target);sms(`Invoice ${invno} ACCEPTED\nFrom: ${who.name}, ${who.phone}${who.email?', '+who.email:''}\nShip from: ${f.get('street')}, ${f.get('city')}, ${f.get('statezip')} via ${f.get('carrier')}\n${itemsText()}\nTotal: ${$('#total').textContent}`);$('#submsg').textContent='Your invoice is ready in a text message. Just hit send and we\'ll get your shipping label to you.'});
+$('#no').addEventListener('click',async()=>{const m=$('#submsg');m.textContent='Sending...';try{await mail('Heck no on '+invno+': call '+who.name,{Type:'Offer declined (Heck no!) - please call',Invoice:invno,Name:who.name,Phone:who.phone,Items:itemsText(),'Offered total':$('#total').innerText});m.textContent="Got it. We'll call you at "+who.phone+" to talk it over."}catch(_){m.textContent=FAIL}});
+(()=>{const f=$('#shipf');f.addEventListener('change',e=>{if(e.target.name!=='pay')return;const v=e.target.value;$('#payhN').textContent=v.split(' (')[0];const chk=v==='Check';$('#payhL').firstChild.textContent=chk?'Name to put on the check ':'Your ';$('#payhN').hidden=chk;$('#payhL').childNodes[2].textContent=chk?'':' username, email or phone'})})();
+$('#shipf').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target),m=$('#submsg'),b=e.target.querySelector('button[type=submit]');const d={name:who.name,phone:who.phone,email:f.get('email'),addr:`${f.get('street')}, ${f.get('city')}, ${f.get('statezip')}`,carrier:f.get('carrier'),pay:f.get('pay'),payh:f.get('payh'),total:$('#total').innerText.replace(/\n+/g,' ')};b.disabled=true;m.textContent='Sending your invoice...';
+ try{await mail('Invoice '+invno+' submitted: '+d.name,{Type:'Invoice submitted - needs approval',Invoice:invno,Name:d.name,Phone:d.phone,email:d.email,'Ship from':d.addr,Carrier:d.carrier,Payment:d.pay+' - '+d.payh,Items:itemsText(),Total:d.total});m.textContent='';showDoc(d)}catch(_){m.textContent=FAIL}b.disabled=false});
+function showDoc(d){const today=new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});const rows=inv.map(l=>`<tr><td>${esc(l.n)}<small>exp ${esc(fmtExp(l.e))}</small></td><td>${l.q}</td><td>${l.p==null?'We will reach out':money(l.p)}</td><td>${l.p==null?'—':money(l.p*l.q)}</td></tr>`).join('');
+ const el=$('#invdoc');el.innerHTML=`<div class="sheet"><div class="dhead"><div class="dlogo"><svg width="34" height="34" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="12" fill="none" stroke="#0E8FA0" stroke-width="3"/><circle cx="15" cy="15" r="4.5" fill="#9BE15D"/></svg>Sell My <b>Dexcom</b></div><div class="dmeta"><b>INVOICE</b><span>${invno}</span><span>${today}</span><span class="dstat">Pending approval</span></div></div>
+ <div class="dparties"><div><h5>Seller</h5>${esc(d.name)}<br>${esc(d.phone)}<br>${esc(d.email)}<br>${esc(d.addr)}</div><div><h5>Buyer</h5>Sell My Dexcom<br>(443) 429-1177<br>sellmydexcom.com</div></div>
+ <table><thead><tr><th>Product</th><th>Boxes</th><th>Price</th><th>Amount</th></tr></thead><tbody>${rows}</tbody></table>
+ <div class="dtot"><span>Total offer</span><b>${esc(d.total)}</b></div>
+ <p class="dpay"><b>Payment:</b> ${esc(d.pay)} to ${esc(d.payh)}</p>
+ <p class="dnext"><b>What happens next:</b> We'll review your invoice and reach out with approval within 24 hours. Once it's approved, we'll send your prepaid ${esc(d.carrier)} ground shipping label${/Goods/.test(d.pay)?', along with your payment':'. Your payment is sent as soon as we receive your package'}.</p>
+ <p class="dnote">Final offer depends on valid expiration dates and box condition. Questions? Call or text (443) 429-1177.</p>
+ <div class="dbtns"><button type="button" class="btn" onclick="print()">Print / Save as PDF</button><button type="button" class="btn ghost2" onclick="document.getElementById('invdoc').hidden=true">Close</button></div></div>`;el.hidden=false;el.scrollTop=0}
 
 if(!reduce){
  const hero=$('#hero'),layers=[...document.querySelectorAll('#stage .layer')],deep=[...document.querySelectorAll('[data-depth]')],bxs=[...document.querySelectorAll('.bx')],cash=$('#cash'),stk=$('#stack');
