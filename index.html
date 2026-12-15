@@ -66,6 +66,9 @@ nav .links a{text-decoration:none}
 #qa form input{flex:1;min-width:0;border:1px solid #C9D6DE;border-radius:12px;padding:10px 12px;font:inherit;font-size:15px}
 #qa form button{border:0;border-radius:12px;background:var(--cash);color:var(--navy);font:800 15px var(--head);padding:0 16px;cursor:pointer}
 @media(max-width:700px){#qa-btn{right:14px;bottom:14px;width:58px;height:58px}#qa{right:16px;bottom:84px}}
+#addf.more{animation:popmore 1s ease;border-color:var(--aqua2)!important;box-shadow:0 0 0 4px #22C3D655,0 18px 40px #0B1F3326}
+@keyframes popmore{0%{transform:scale(1) rotate(0)}15%{transform:scale(1.04) rotate(-1.2deg)}30%{transform:scale(1.04) rotate(1.2deg)}45%{transform:scale(1.03) rotate(-1deg)}60%{transform:scale(1.02) rotate(.8deg)}75%{transform:scale(1.01) rotate(-.4deg)}100%{transform:scale(1) rotate(0)}}
+#addf.more #addh{color:var(--aqua2)}
 /* layered hero */
 #hero{height:250vh;position:relative}
 .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:radial-gradient(120% 90% at 70% 30%,#16466B 0%,var(--navy) 60%)}
@@ -296,7 +299,7 @@ footer .logo{color:#fff;font-size:20px}
     </div>
     <div class="qgrid">
       <form id="addf" class="card2">
-        <h3 style="font-size:24px">Add a product</h3>
+        <h3 style="font-size:24px" id="addh">Add a product</h3>
         <div class="bgrid" style="margin-top:14px">
           <label>Your name<input id="cname" required autocomplete="name"></label>
           <label>Phone<input id="cphone" type="tel" required autocomplete="tel"></label>
@@ -426,7 +429,7 @@ function draw(){
 const ungen=()=>{if(gen){gen=false;$('#submsg').textContent='Your list changed. Generate your invoice again to see updated prices.'}};
 $('#lines').addEventListener('click',e=>{const b=e.target.closest('button');if(b){inv.splice(+b.dataset.i,1);ungen();draw()}});
 const isOther=()=>prod.value.startsWith('Something else');prod.addEventListener('change',()=>{const o=isOther();$('#prodOtherL').hidden=!o;$('#prodOther').required=o;if(o)$('#prodOther').focus()});
-$('#addf').addEventListener('submit',e=>{e.preventDefault();const oth=isOther()?$('#prodOther').value.trim():'';inv.push({n:oth?('Other: '+oth):prod.value,q:Math.max(1,parseInt($('#qty').value)||1),e:$('#exp').value,p:ALL[prod.value]});ungen();draw();prod.selectedIndex=0;$('#qty').value=1;$('#exp').value='';$('#prodOther').value='';$('#prodOtherL').hidden=true;$('#prodOther').required=false});
+$('#addf').addEventListener('submit',e=>{e.preventDefault();const oth=isOther()?$('#prodOther').value.trim():'';inv.push({n:oth?('Other: '+oth):prod.value,q:Math.max(1,parseInt($('#qty').value)||1),e:$('#exp').value,p:ALL[prod.value]});ungen();draw();prod.selectedIndex=0;$('#qty').value=1;$('#exp').value='';$('#prodOther').value='';$('#prodOtherL').hidden=true;$('#prodOther').required=false;$('#addh').textContent='Do you have any more products?';const nt=$('#addf .offer');if(nt){nt.textContent='Add another one, or tap "Generate my invoice" when you\'re done.';nt.style.color='';nt.style.fontWeight=''}const af=$('#addf');af.classList.remove('more');void af.offsetWidth;af.classList.add('more')});
 $('#contact').addEventListener('submit',e=>{e.preventDefault();if(!inv.length){$('#submsg').textContent='Add at least one product first.';return}who={name:$('#cname').value.trim(),phone:$('#cphone').value.trim()};if(!who.name||!who.phone){$('#submsg').textContent='Add your name and phone on the left first.';$('#cname').focus();return}gen=true;$('#submsg').textContent='';draw()});
 const itemsText=()=>inv.map(l=>`- ${l.n}: ${l.q} box${l.q>1?'es':''}, exp ${fmtExp(l.e)}, ${l.p==null?'quote':money(l.p)+' each = '+money(l.p*l.q)}`).join('\n');
 document.querySelectorAll('.grp li[data-img]').forEach(li=>{const u=(window.BOXIMG||{})[li.dataset.img];if(u){li.tabIndex=0;li.insertAdjacentHTML('beforeend','<span class="pop" aria-hidden="true"><img src="'+u+'" alt=""></span>')}});
