@@ -104,6 +104,8 @@ nav .links a{text-decoration:none}
 #toast b{display:block;font:800 22px var(--head);margin-bottom:4px}
 #invdoc .sent{display:flex;align-items:center;gap:10px;background:#E8F8DF;color:#245C0C;border-radius:12px;padding:12px 16px;font:800 18px var(--head);margin-bottom:18px}
 #invdoc .sent svg{flex:none}
+.consent{display:flex;gap:10px;align-items:flex-start;margin:14px 0 12px;font-size:13px;line-height:1.45;color:#4B5D6E;cursor:pointer}.consent input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:#0E8FA0}
+#invdoc .dcons{font-size:8px;color:#9AA8B4;margin:14px 0 0;line-height:1.3}
 /* layered hero */
 #hero{height:250vh;position:relative}
 .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:radial-gradient(120% 90% at 70% 30%,#16466B 0%,var(--navy) 60%)}
@@ -378,6 +380,7 @@ footer .logo{color:#fff;font-size:20px}
             <label class="full" id="payhL"><span id="payhT">Your payment username, email or phone</span><input name="payh" id="payh" required></label>
           </div>
           <p class="small2" style="margin-top:10px">We'll send you a prepaid ground shipping label for the carrier you pick.</p>
+          <label class="consent"><input type="checkbox" name="consent" required> <span>I authorize Sell My Dexcom to contact me about my order and invoice by email, text message and phone call at the email and phone number I provided, including automated, prerecorded and AI-generated messages and calls. Message and data rates may apply. Reply STOP to opt out of texts.</span></label>
           <button class="btn" type="submit" style="width:100%">Send my invoice</button>
         </form>
         <p id="submsg" role="status" class="small2" style="margin-top:12px"></p>
@@ -502,7 +505,7 @@ const FAIL="Sorry, that didn't go through. Please call or text (443) 429-1177 an
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 let toastT;const toast=(title,msg,err)=>{const t=$('#toast');t.innerHTML=(title?'<b>'+title+'</b>':'')+(msg||'');t.className='on'+(err?' err':'');clearTimeout(toastT);toastT=setTimeout(()=>t.className=err?'err':'',err?4500:3000)};
-document.addEventListener('invalid',e=>{const el=e.target;const fs=el.type==='radio'&&el.closest('fieldset');const lab=(fs&&fs.querySelector('legend').innerText)||(el.closest('label')&&el.closest('label').innerText.split('\n')[0])||el.placeholder||'this field';if(!toast._busy){toast._busy=true;setTimeout(()=>toast._busy=false,300);toast('Almost there','Please fill in: '+lab.trim(),true);el.scrollIntoView({behavior:'smooth',block:'center'})}},true);
+document.addEventListener('invalid',e=>{const el=e.target;const fs=el.type==='radio'&&el.closest('fieldset');const lab=(fs&&fs.querySelector('legend').innerText)||(el.closest('label')&&el.closest('label').innerText.split('\n')[0])||el.placeholder||'this field';if(!toast._busy){toast._busy=true;setTimeout(()=>toast._busy=false,300);toast('Almost there',el.type==='checkbox'?'Please check the consent box to send your invoice.':'Please fill in: '+lab.trim(),true);el.scrollIntoView({behavior:'smooth',block:'center'})}},true);
 const sms=body=>{location.href='sms:'+PHONE.replace(/[^0-9+]/g,'')+'?&body='+encodeURIComponent(body)};
 /* quote assistant: scripted, no AI */
 (()=>{const box=$('#qa'),btn=$('#qa-btn'),log=$('#qa-log'),f=$('#qa-f'),inp=$('#qa-in');let started=false,onIn=null;const items=[];let cur={},who={};
@@ -529,8 +532,8 @@ $('#callreq').addEventListener('submit',async e=>{e.preventDefault();const f=new
 $('#yes').addEventListener('click',()=>{show('#shipf',true);$('#shipf').scrollIntoView({behavior:'smooth',block:'center'})});
 $('#no').addEventListener('click',async()=>{const m=$('#submsg');m.textContent='Sending...';try{await mail('Heck no on '+invno+': call '+who.name,{Type:'Offer declined (Heck no!) - please call',Invoice:invno,Name:who.name,Phone:who.phone,email:who.email,Items:itemsText(),'Offered total':$('#total').innerText});m.textContent="Got it. We'll call you at "+who.phone+" to talk it over.";toast('Sent!',"We'll call you at "+who.phone+".")}catch(_){m.textContent=FAIL;toast('Not sent',FAIL,true)}});
 (()=>{const f=$('#shipf');f.addEventListener('change',e=>{if(e.target.name!=='pay')return;const v=e.target.value;$('#payhT').textContent=v==='Check'?'Name to put on the check':'Your '+v.split(' (')[0]+' username, email or phone'})})();
-$('#shipf').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target),m=$('#submsg'),b=e.target.querySelector('button[type=submit]');const d={name:who.name,phone:who.phone,email:who.email,addr:`${f.get('street')}, ${f.get('city')}, ${f.get('statezip')}`,carrier:f.get('carrier'),pay:f.get('pay'),payh:f.get('payh'),total:$('#total').innerText.replace(/\n+/g,' ')};b.disabled=true;m.textContent='Sending your invoice...';
- try{await mail('Invoice '+invno+' submitted: '+d.name,{Type:'Invoice submitted - needs approval',Invoice:invno,Name:d.name,Phone:d.phone,email:d.email,'Ship from':d.addr,Carrier:d.carrier,Payment:d.pay+' - '+d.payh,Items:itemsText(),Total:d.total});m.textContent='';showDoc(d)}catch(_){m.textContent=FAIL;toast('Not sent',FAIL,true)}b.disabled=false});
+$('#shipf').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target),m=$('#submsg'),b=e.target.querySelector('button[type=submit]');const d={name:who.name,phone:who.phone,email:who.email,addr:`${f.get('street')}, ${f.get('city')}, ${f.get('statezip')}`,carrier:f.get('carrier'),pay:f.get('pay'),payh:f.get('payh'),total:$('#total').innerText.replace(/\n+/g,' '),consent:new Date().toLocaleString('en-US',{month:'long',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'})};b.disabled=true;m.textContent='Sending your invoice...';
+ try{await mail('Invoice '+invno+' submitted: '+d.name,{Type:'Invoice submitted - needs approval',Invoice:invno,Name:d.name,Phone:d.phone,email:d.email,'Ship from':d.addr,Carrier:d.carrier,Payment:d.pay+' - '+d.payh,Items:itemsText(),Total:d.total,'Messaging consent (email, text, calls incl. AI)':'Yes, checked '+d.consent});m.textContent='';showDoc(d)}catch(_){m.textContent=FAIL;toast('Not sent',FAIL,true)}b.disabled=false});
 function showDoc(d){const today=new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});const rows=inv.map(l=>`<tr><td>${esc(l.n)}<small>exp ${esc(fmtExp(l.e))}</small></td><td>${l.q}</td><td>${l.p==null?'We will reach out':money(l.p)}</td><td>${l.p==null?'—':money(l.p*l.q)}</td></tr>`).join('');
  const el=$('#invdoc');el.innerHTML=`<div class="sheet"><div class="sent"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Invoice sent! We'll be in touch within 24 hours.</div><div class="dhead"><div class="dlogo"><svg width="34" height="34" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="12" fill="none" stroke="#0E8FA0" stroke-width="3"/><circle cx="15" cy="15" r="4.5" fill="#9BE15D"/></svg>Sell My <b>Dexcom</b></div><div class="dmeta"><b>INVOICE</b><span>${invno}</span><span>${today}</span><span class="dstat">Pending approval</span></div></div>
  <div class="dparties"><div><h5>Seller</h5>${esc(d.name)}<br>${esc(d.phone)}<br>${esc(d.email)}<br>${esc(d.addr)}</div><div><h5>Buyer</h5>Sell My Dexcom<br>(443) 429-1177<br>sellmydexcom.com</div></div>
@@ -539,6 +542,7 @@ function showDoc(d){const today=new Date().toLocaleDateString('en-US',{month:'lo
  <p class="dpay"><b>Payment:</b> ${esc(d.pay)} to ${esc(d.payh)}</p>
  <p class="dnext"><b>What happens next:</b> We'll review your invoice and reach out with approval within 24 hours. Once it's approved, we'll send your prepaid ${esc(d.carrier)} ground shipping label${/Goods/.test(d.pay)?', along with your payment':'. Your payment is sent as soon as we receive your package'}.</p>
  <p class="dnote">Final offer depends on valid expiration dates and box condition. Questions? Call or text (443) 429-1177.</p>
+ <p class="dcons">Seller consented to order-related email, text and phone contact, including automated and AI-generated messages and calls, on ${esc(d.consent)}.</p>
  <div class="dbtns"><button type="button" class="btn" onclick="print()">Print / Save as PDF</button><button type="button" class="btn ghost2" onclick="document.getElementById('invdoc').hidden=true">Close</button></div></div>`;el.hidden=false;el.scrollTop=0}
 
 if(!reduce){
