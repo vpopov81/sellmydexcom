@@ -69,6 +69,7 @@ nav .links a{text-decoration:none}
 #addf.more{animation:popmore 1s ease;border-color:var(--aqua2)!important;box-shadow:0 0 0 4px #22C3D655,0 18px 40px #0B1F3326}
 @keyframes popmore{0%{transform:scale(1) rotate(0)}15%{transform:scale(1.04) rotate(-1.2deg)}30%{transform:scale(1.04) rotate(1.2deg)}45%{transform:scale(1.03) rotate(-1deg)}60%{transform:scale(1.02) rotate(.8deg)}75%{transform:scale(1.01) rotate(-.4deg)}100%{transform:scale(1) rotate(0)}}
 #addf.more #addh{color:var(--aqua2)}
+#total.tword{font-size:16px;line-height:1.3;text-align:right;max-width:60%}
 /* layered hero */
 #hero{height:250vh;position:relative}
 .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:radial-gradient(120% 90% at 70% 30%,#16466B 0%,var(--navy) 60%)}
@@ -422,7 +423,7 @@ const show=(id,on)=>{$(id).hidden=!on};
 function draw(){
  if(!inv.length){$('#lines').innerHTML='<p class="empty">No products yet. Add one on the left.</p>';gen=false}
  else $('#lines').innerHTML=inv.map((l,i)=>`<div class="line"><div>${l.n}<small>${l.q} box${l.q>1?'es':''} · exp ${fmtExp(l.e)}${gen?' · '+(l.short?`under ${l.min} months dating, we quote personally`:l.p==null?'we quote':money(l.p)+' each'):''}</small></div><b>${gen?(l.p==null?'Quote':money(l.p*l.q)):''}</b><button type="button" data-i="${i}" aria-label="Remove ${l.n}">Remove</button></div>`).join('');
- $('#total').textContent=money(inv.reduce((s,l)=>s+(l.p||0)*l.q,0));
+ {const tt=inv.reduce((s,l)=>s+(l.p||0)*l.q,0),te=$('#total');if(tt===0&&inv.length){const sh=inv.filter(l=>l.short);te.textContent=sh.length===inv.length?`Under ${Math.min(...sh.map(l=>l.min))} months dating, we quote personally`:"We'll get back to you with a quote";te.classList.add('tword')}else{te.textContent=money(tt);te.classList.remove('tword')}}
  $('#quotenote').textContent=(gen&&inv.some(l=>l.p==null)?'Items marked "Quote" are priced personally and are not in the total yet. ':'')+(gen&&inv.some(l=>l.short)?'Instant offers need at least 7 months of dating on Dexcom, 4 on Libre and 9 on test strips.':'');
  show('#totrow',gen);show('#decide',gen);show('#contact',!gen);if(!gen)show('#shipf',false);
 }
