@@ -89,7 +89,7 @@ nav .links a{text-decoration:none}
 #invdoc .dnote{font-size:13px;color:#4B5D6E;margin:12px 0 0;line-height:1.5}
 #invdoc .dbtns{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}#invdoc .ghost2{background:#fff;border:2px solid #0B1F33;color:#0B1F33}
 @media(max-width:560px){#invdoc .dparties{grid-template-columns:1fr}}
-@media print{body>*:not(#invdoc){display:none!important}#invdoc{position:static;background:#fff;padding:0}#invdoc .sheet{box-shadow:none;max-width:none}#invdoc .dbtns{display:none}}
+@media print{body>*:not(#invdoc){display:none!important}#invdoc .sent{display:none}#invdoc{position:static;background:#fff;padding:0}#invdoc .sheet{box-shadow:none;max-width:none}#invdoc .dbtns{display:none}}
 .ship.pay{display:grid!important;grid-template-columns:1fr 1fr;gap:10px 18px}
 .ship.pay legend{float:none;grid-column:1/-1;margin:0 0 2px;padding:0}
 .ship.pay label{min-height:36px;justify-content:flex-start}
@@ -97,6 +97,13 @@ nav .links a{text-decoration:none}
 @media(max-width:560px){.ship.pay{grid-template-columns:1fr}}
 .ship.pay em{font-style:normal;font-size:11px;font-weight:700;background:#E6F6E0;color:#2F6B12;padding:2px 7px;border-radius:999px;margin-left:4px}
 .paynote{margin:-2px 0 0}
+
+#toast{position:fixed;left:50%;top:22%;transform:translate(-50%,-10px);z-index:90;max-width:min(440px,calc(100vw - 32px));background:#fff;color:#0B1F33;border-radius:16px;box-shadow:0 20px 50px #0008;padding:18px 22px;font:600 16px/1.4 Inter,sans-serif;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;border-top:6px solid #9BE15D}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#toast.err{border-top-color:#E8262F}
+#toast b{display:block;font:800 22px var(--head);margin-bottom:4px}
+#invdoc .sent{display:flex;align-items:center;gap:10px;background:#E8F8DF;color:#245C0C;border-radius:12px;padding:12px 16px;font:800 18px var(--head);margin-bottom:18px}
+#invdoc .sent svg{flex:none}
 /* layered hero */
 #hero{height:250vh;position:relative}
 .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:radial-gradient(120% 90% at 70% 30%,#16466B 0%,var(--navy) 60%)}
@@ -367,7 +374,7 @@ footer .logo{color:#fff;font-size:20px}
               <label><input type="radio" name="pay" value="Check"> Check</label>
             </fieldset>
             <p class="full small2 paynote">PayPal and Venmo Goods &amp; Services are paid instantly when your invoice is approved. Cash App, Zelle and check are paid after we receive your package.</p>
-            <label class="full" id="payhL">Your <span id="payhN">payment</span> username, email or phone<input name="payh" id="payh" required></label>
+            <label class="full" id="payhL"><span id="payhT">Your payment username, email or phone</span><input name="payh" id="payh" required></label>
           </div>
           <p class="small2" style="margin-top:10px">We'll send you a prepaid ground shipping label for the carrier you pick.</p>
           <button class="btn" type="submit" style="width:100%">Send my invoice</button>
@@ -398,6 +405,7 @@ footer .logo{color:#fff;font-size:20px}
   </div>
 </footer>
 
+<div id="toast" role="status" aria-live="assertive"></div>
 <div id="invdoc" hidden role="dialog" aria-label="Your invoice"></div>
 <button id="qa-btn" type="button" aria-label="Open quote assistant" aria-expanded="false"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/></svg><span class="dot"></span></button>
 <section id="qa" hidden aria-label="Quote assistant">
@@ -490,6 +498,9 @@ const FORM_ID='xnpvvbpg';
 const mail=async(subject,data)=>{if(!/^[A-Za-z0-9]{6,}$/.test(FORM_ID)||FORM_ID==='FORM_ID_HERE')throw new Error('not set up');const r=await fetch('https://formspree.io/f/'+FORM_ID,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(Object.assign({_subject:subject},data))});let j={};try{j=await r.json()}catch(_){}if(!r.ok||j.ok===false)throw new Error('failed');return j};
 const FAIL="Sorry, that didn't go through. Please call or text (443) 429-1177 and we'll take care of you.";
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+let toastT;const toast=(title,msg,err)=>{const t=$('#toast');t.innerHTML=(title?'<b>'+title+'</b>':'')+(msg||'');t.className='on'+(err?' err':'');clearTimeout(toastT);toastT=setTimeout(()=>t.className=err?'err':'',err?4500:3000)};
+document.addEventListener('invalid',e=>{const el=e.target;const fs=el.type==='radio'&&el.closest('fieldset');const lab=(fs&&fs.querySelector('legend').innerText)||(el.closest('label')&&el.closest('label').innerText.split('\n')[0])||el.placeholder||'this field';if(!toast._busy){toast._busy=true;setTimeout(()=>toast._busy=false,300);toast('Almost there','Please fill in: '+lab.trim(),true);el.scrollIntoView({behavior:'smooth',block:'center'})}},true);
 const sms=body=>{location.href='sms:'+PHONE.replace(/[^0-9+]/g,'')+'?&body='+encodeURIComponent(body)};
 /* quote assistant: scripted, no AI */
 (()=>{const box=$('#qa'),btn=$('#qa-btn'),log=$('#qa-log'),f=$('#qa-f'),inp=$('#qa-in');let started=false,onIn=null;const items=[];let cur={},who={};
@@ -512,14 +523,14 @@ const open=v=>{box.hidden=!v;btn.setAttribute('aria-expanded',v);const d=btn.que
 btn.onclick=()=>open(box.hidden);$('#qa-x').onclick=()=>open(false);
 })();
 
-$('#callreq').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target),m=e.target.querySelector('.crmsg'),b=e.target.querySelector('button');b.disabled=true;m.textContent='Sending...';try{await mail('Call request: '+f.get('name'),{Type:'Call request (first-time seller)',Name:f.get('name'),Phone:f.get('phone'),'Best time':f.get('when')});m.textContent="Thanks! We'll call you at "+f.get('phone')+'.';e.target.reset()}catch(_){m.textContent=FAIL}b.disabled=false});
+$('#callreq').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target),m=e.target.querySelector('.crmsg'),b=e.target.querySelector('button');b.disabled=true;m.textContent='Sending...';try{await mail('Call request: '+f.get('name'),{Type:'Call request (first-time seller)',Name:f.get('name'),Phone:f.get('phone'),'Best time':f.get('when')});m.textContent="Thanks! We'll call you at "+f.get('phone')+'.';toast('Request sent!',"We'll call you at "+f.get('phone')+'.');e.target.reset()}catch(_){m.textContent=FAIL;toast('Not sent',FAIL,true)}b.disabled=false});
 $('#yes').addEventListener('click',()=>{show('#shipf',true);$('#shipf').scrollIntoView({behavior:'smooth',block:'center'})});
-$('#no').addEventListener('click',async()=>{const m=$('#submsg');m.textContent='Sending...';try{await mail('Heck no on '+invno+': call '+who.name,{Type:'Offer declined (Heck no!) - please call',Invoice:invno,Name:who.name,Phone:who.phone,Items:itemsText(),'Offered total':$('#total').innerText});m.textContent="Got it. We'll call you at "+who.phone+" to talk it over."}catch(_){m.textContent=FAIL}});
-(()=>{const f=$('#shipf');f.addEventListener('change',e=>{if(e.target.name!=='pay')return;const v=e.target.value;$('#payhN').textContent=v.split(' (')[0];const chk=v==='Check';$('#payhL').firstChild.textContent=chk?'Name to put on the check ':'Your ';$('#payhN').hidden=chk;$('#payhL').childNodes[2].textContent=chk?'':' username, email or phone'})})();
+$('#no').addEventListener('click',async()=>{const m=$('#submsg');m.textContent='Sending...';try{await mail('Heck no on '+invno+': call '+who.name,{Type:'Offer declined (Heck no!) - please call',Invoice:invno,Name:who.name,Phone:who.phone,Items:itemsText(),'Offered total':$('#total').innerText});m.textContent="Got it. We'll call you at "+who.phone+" to talk it over.";toast('Sent!',"We'll call you at "+who.phone+".")}catch(_){m.textContent=FAIL;toast('Not sent',FAIL,true)}});
+(()=>{const f=$('#shipf');f.addEventListener('change',e=>{if(e.target.name!=='pay')return;const v=e.target.value;$('#payhT').textContent=v==='Check'?'Name to put on the check':'Your '+v.split(' (')[0]+' username, email or phone'})})();
 $('#shipf').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target),m=$('#submsg'),b=e.target.querySelector('button[type=submit]');const d={name:who.name,phone:who.phone,email:f.get('email'),addr:`${f.get('street')}, ${f.get('city')}, ${f.get('statezip')}`,carrier:f.get('carrier'),pay:f.get('pay'),payh:f.get('payh'),total:$('#total').innerText.replace(/\n+/g,' ')};b.disabled=true;m.textContent='Sending your invoice...';
- try{await mail('Invoice '+invno+' submitted: '+d.name,{Type:'Invoice submitted - needs approval',Invoice:invno,Name:d.name,Phone:d.phone,email:d.email,'Ship from':d.addr,Carrier:d.carrier,Payment:d.pay+' - '+d.payh,Items:itemsText(),Total:d.total});m.textContent='';showDoc(d)}catch(_){m.textContent=FAIL}b.disabled=false});
+ try{await mail('Invoice '+invno+' submitted: '+d.name,{Type:'Invoice submitted - needs approval',Invoice:invno,Name:d.name,Phone:d.phone,email:d.email,'Ship from':d.addr,Carrier:d.carrier,Payment:d.pay+' - '+d.payh,Items:itemsText(),Total:d.total});m.textContent='';showDoc(d)}catch(_){m.textContent=FAIL;toast('Not sent',FAIL,true)}b.disabled=false});
 function showDoc(d){const today=new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});const rows=inv.map(l=>`<tr><td>${esc(l.n)}<small>exp ${esc(fmtExp(l.e))}</small></td><td>${l.q}</td><td>${l.p==null?'We will reach out':money(l.p)}</td><td>${l.p==null?'—':money(l.p*l.q)}</td></tr>`).join('');
- const el=$('#invdoc');el.innerHTML=`<div class="sheet"><div class="dhead"><div class="dlogo"><svg width="34" height="34" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="12" fill="none" stroke="#0E8FA0" stroke-width="3"/><circle cx="15" cy="15" r="4.5" fill="#9BE15D"/></svg>Sell My <b>Dexcom</b></div><div class="dmeta"><b>INVOICE</b><span>${invno}</span><span>${today}</span><span class="dstat">Pending approval</span></div></div>
+ const el=$('#invdoc');el.innerHTML=`<div class="sheet"><div class="sent"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Invoice sent! We'll be in touch within 24 hours.</div><div class="dhead"><div class="dlogo"><svg width="34" height="34" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="12" fill="none" stroke="#0E8FA0" stroke-width="3"/><circle cx="15" cy="15" r="4.5" fill="#9BE15D"/></svg>Sell My <b>Dexcom</b></div><div class="dmeta"><b>INVOICE</b><span>${invno}</span><span>${today}</span><span class="dstat">Pending approval</span></div></div>
  <div class="dparties"><div><h5>Seller</h5>${esc(d.name)}<br>${esc(d.phone)}<br>${esc(d.email)}<br>${esc(d.addr)}</div><div><h5>Buyer</h5>Sell My Dexcom<br>(443) 429-1177<br>sellmydexcom.com</div></div>
  <table><thead><tr><th>Product</th><th>Boxes</th><th>Price</th><th>Amount</th></tr></thead><tbody>${rows}</tbody></table>
  <div class="dtot"><span>Total offer</span><b>${esc(d.total)}</b></div>
