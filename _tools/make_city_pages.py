@@ -59,7 +59,6 @@ for slug, c in CITIES.items():
     h = swap(h, 'src="sam.mp4" poster="sam-poster.jpg"', 'src="/sam.mp4" poster="/sam-poster.jpg"')
     h = swap(h, "fetch('applause.mp3')", "fetch('/applause.mp3')")
     # menu: Home goes to the home page; mark this city
-    h = swap(h, '<a class="home" href="#hero">Home</a>', '<a class="home" href="/">Home</a>')
     h = h.replace(f'<a href="/{slug}/">', f'<a href="/{slug}/" aria-current="page">')
     os.makedirs(os.path.join(ROOT, slug), exist_ok=True)
     open(os.path.join(ROOT, slug, 'index.html'), 'w', encoding='utf-8').write(h)
