@@ -282,7 +282,7 @@ footer .logo{color:#fff;font-size:20px}
     <div id="cash" aria-hidden="true"><span></span><span></span><span></span><em>$</em></div>
 
     <div class="copy">
-      <h1>Turn unused supplies into <em>cash</em>.</h1>
+      <h1>Turn unused diabetic supplies into <em>cash</em>.</h1>
       <div class="newbie"><a class="nb-main" href="#callreq">If you've never sold diabetic supplies before, click here</a><a class="nb-call" href="#callreq">Request a call &rarr;</a></div>
       <p>We buy unopened, unexpired Dexcom G7, Omnipod 5, test strips and more. Fair offers, free shipping, fast payment.</p>
       <div class="row"><a class="btn" href="#quote">Get a free quote</a><a class="btn ghost" href="#how">See how it works</a></div>
@@ -311,13 +311,13 @@ footer .logo{color:#fff;font-size:20px}
   <div class="wrap">
     <div class="intro">
       <div><p class="eyebrow">How it works</p><h2 style="margin-top:12px">Four steps to cash.</h2></div>
-      <p>Selling your unused supplies takes a couple of minutes. No haggling, no runaround.</p>
+      <p>Selling your unused diabetic supplies takes a couple of minutes. No haggling, no runaround.</p>
     </div>
     <div class="steps">
-      <div class="step"><span class="n">01</span><h3>Tell us what you have</h3><p>Device type, quantity and expiration dates. Takes under 2 minutes.</p></div>
+      <div class="step"><span class="n">01</span><h3>Tell us what diabetic supplies you have</h3><p>Device type, quantity and expiration dates. Takes under 2 minutes.</p></div>
       <div class="step"><span class="n">02</span><h3>Get your offer</h3><p>We send a fair, no-obligation offer, usually within 24 hours.</p></div>
       <div class="step"><span class="n">03</span><h3>Ship for free</h3><p>Accept and we send a prepaid shipping label. Pack it up and drop it off.</p></div>
-      <div class="step"><span class="n">04</span><h3>Get paid</h3><p>Once we receive and check your supplies, payment goes out fast.</p></div>
+      <div class="step"><span class="n">04</span><h3>Get paid</h3><p>Once we receive and check your diabetic supplies, payment goes out fast.</p></div>
     </div>
   </div>
 </section>
@@ -433,7 +433,7 @@ footer .logo{color:#fff;font-size:20px}
 <footer>
   <div class="wrap">
     <span class="logo">Sell My <b style="color:var(--aqua)">Dexcom</b></span>
-    <p>SellMyDexcom.com is an independent buyback company and is not affiliated with, endorsed by or sponsored by Dexcom, Inc., Insulet Corporation or Abbott. All product names are trademarks of their respective owners. We only buy unopened, unexpired supplies in original packaging.</p>
+    <p>SellMyDexcom.com is an independent buyback company and is not affiliated with, endorsed by or sponsored by Dexcom, Inc., Insulet Corporation or Abbott. All product names are trademarks of their respective owners. We only buy unopened, unexpired diabetic supplies in original packaging.</p>
     <p>© 2026 SellMyDexcom.com</p>
   </div>
 </footer>
@@ -543,7 +543,7 @@ const ask=(ph,type,fn)=>{f.hidden=false;inp.type=type||'text';inp.placeholder=ph
 f.addEventListener('submit',e=>{e.preventDefault();const v=inp.value.trim();if(!v)return;f.hidden=true;say(v,'me');const fn=onIn;onIn=null;fn&&fn(v)});
 const fmtM=v=>{if(!/^\d{4}-\d{2}$/.test(v))return v;const[y,m]=v.split('-');return new Date(+y,+m-1,1).toLocaleString('en-US',{month:'long',year:'numeric'})};
 const money=n=>'$'+n.toLocaleString('en-US');
-const start=()=>{say("Hi! I'm the Sell My Dexcom quote assistant. Do you happen to have any diabetic supplies to sell?");opts([["Yes, I do",pickCat],["Just looking",()=>{say("No problem! Tap the bubble anytime, or call or text (443) 429-1177.");opts([["Actually, I have supplies",pickCat]])}]])};
+const start=()=>{say("Hi! I'm the Sell My Dexcom quote assistant. Do you happen to have any diabetic supplies to sell?");opts([["Yes, I do",pickCat],["Just looking",()=>{say("No problem! Tap the bubble anytime, or call or text (443) 429-1177.");opts([["Actually, I have diabetic supplies",pickCat]])}]])};
 const pickCat=()=>{say("Great. What kind of product is it?");opts(PRICES.map(([g,list])=>[g,()=>pickProd(g,list)]))};
 const pickProd=(g,list)=>{if(g==='Other'){say("What is the product?");return ask("Product name","text",v=>{cur={g,n:v,p:null};qty()})}if(list.length===1){cur={g,n:list[0][0],p:list[0][1]};return qty()}say("Which one?");opts(list.map(([n,p])=>[n,()=>{cur={g,n,p};qty()}]))};
 const qty=()=>{say("How many boxes do you have?");ask("Number of boxes","number",v=>{const q=parseInt(v,10);if(!(q>0)){say("Please enter a number, like 3.");return qty()}cur.q=q;exp()})};
