@@ -423,9 +423,9 @@ const fmtExp=v=>{if(!/^\d{4}-\d{2}$/.test(v))return v;const [y,m]=v.split('-');r
 const show=(id,on)=>{$(id).hidden=!on};
 function draw(){
  if(!inv.length){$('#lines').innerHTML='<p class="empty">No products yet. Add one on the left.</p>';gen=false}
- else $('#lines').innerHTML=inv.map((l,i)=>`<div class="line"><div>${l.n}<small>${l.q} box${l.q>1?'es':''} · exp ${fmtExp(l.e)}${gen?' · '+(l.short?`under ${l.min} months dating, we quote personally`:l.p==null?'we quote':money(l.p)+' each'):''}</small></div><b>${gen?(l.p==null?'Quote':money(l.p*l.q)):''}</b><button type="button" data-i="${i}" aria-label="Remove ${l.n}">Remove</button></div>`).join('');
+ else $('#lines').innerHTML=inv.map((l,i)=>`<div class="line"><div>${l.n}<small>${l.q} box${l.q>1?'es':''} · exp ${fmtExp(l.e)}${gen?' · '+(l.short?`under ${l.min} months dating, we quote personally`:l.p==null?'we quote':money(l.p)+' each'):''}</small></div><b>${gen?(l.p==null?'We will reach out':money(l.p*l.q)):''}</b><button type="button" data-i="${i}" aria-label="Remove ${l.n}">Remove</button></div>`).join('');
  {const tt=inv.reduce((s,l)=>s+(l.p||0)*l.q,0),te=$('#total');if(tt===0&&inv.length){const sh=inv.filter(l=>l.short);te.innerHTML=sh.length?"We'll text you a quote within 24 hours.<small>(Due to the expiration dates, we couldn't generate an instant quote.)</small>":"We'll text you a quote within 24 hours.";te.classList.add('tword')}else{te.textContent=money(tt);te.classList.remove('tword')}}
- $('#quotenote').textContent=(gen&&inv.some(l=>l.p==null)?'Items marked "Quote" are priced personally and are not in the total yet. ':'')+(gen&&inv.some(l=>l.short)?'Instant offers need at least 7 months of dating on Dexcom, 4 months on Libre and 9 months on test strips.':'');
+ $('#quotenote').textContent=(gen&&inv.some(l=>l.p==null)?'Items marked "We will reach out" are priced personally and are not in the total yet. ':'')+(gen&&inv.some(l=>l.short)?'Instant offers need at least 7 months of dating on Dexcom, 4 months on Libre and 9 months on test strips.':'');
  show('#totrow',gen);show('#decide',gen);show('#contact',!gen);if(!gen)show('#shipf',false);
 }
 const ungen=()=>{if(gen){gen=false;$('#submsg').textContent='Your list changed. Generate your invoice again to see updated prices.'}};
