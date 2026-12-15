@@ -20,7 +20,8 @@ CITIES = {
  'washington-dc': dict(name='Washington', st='DC', state='District of Columbia', place='Washington, DC',
    towns='Capitol Hill, Columbia Heights, Georgetown, Anacostia and nearby Silver Spring, Bethesda, Hyattsville and Arlington'),
  'decatur-il': dict(name='Decatur', st='IL', state='Illinois', place='Decatur',
-   towns='Decatur, Forsyth, Mount Zion, Argenta, Maroa and the rest of Macon County'),
+   towns='Decatur, Forsyth, Mount Zion, Argenta, Maroa and the rest of Macon County',
+   phone='217-694-6196'),
 }
 
 def swap(h, old, new, count=1):
@@ -58,7 +59,15 @@ for slug, c in CITIES.items():
     # shared files live at the site root
     h = swap(h, 'src="sam.mp4" poster="sam-poster.jpg"', 'src="/sam.mp4" poster="/sam-poster.jpg"')
     h = swap(h, "fetch('applause.mp3')", "fetch('/applause.mp3')")
-    # menu: Home goes to the home page; mark this city
+    # a city with its own phone number shows it everywhere on its page
+    if c.get('phone'):
+        a, b, n = c['phone'].split('-')
+        for old, new in [('(443) 429-1177', f'({a}) {b}-{n}'), ('+14434291177', f'+1{a}{b}{n}'),
+                         ('+1-443-429-1177', f'+1-{a}-{b}-{n}')]:
+            assert old in h, old
+            h = h.replace(old, new)
+        assert '1177' not in h, 'home number left on ' + slug
+    # mark this city in the Locations menu
     h = h.replace(f'<a href="/{slug}/">', f'<a href="/{slug}/" aria-current="page">')
     os.makedirs(os.path.join(ROOT, slug), exist_ok=True)
     open(os.path.join(ROOT, slug, 'index.html'), 'w', encoding='utf-8').write(h)
