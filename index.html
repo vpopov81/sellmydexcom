@@ -429,7 +429,7 @@ const fmtM=v=>{const[y,m]=v.split('-');return new Date(+y,+m-1,1).toLocaleString
 const money=n=>'$'+n.toLocaleString('en-US');
 const start=()=>{say("Hi! I'm the Sell My Dexcom quote assistant. Do you happen to have any diabetic supplies to sell?");opts([["Yes, I do",pickCat],["Just looking",()=>{say("No problem! Tap the bubble anytime, or call or text (443) 429-1177.");opts([["Actually, I have supplies",pickCat]])}]])};
 const pickCat=()=>{say("Great. What kind of product is it?");opts(PRICES.map(([g,list])=>[g,()=>pickProd(g,list)]))};
-const pickProd=(g,list)=>{if(list.length===1){cur={g,n:list[0][0],p:list[0][1]};return qty()}say("Which one?");opts(list.map(([n,p])=>[n,()=>{cur={g,n,p};qty()}]))};
+const pickProd=(g,list)=>{if(g==='Other'){say("What is the product?");return ask("Product name","text",v=>{cur={g,n:v,p:null};qty()})}if(list.length===1){cur={g,n:list[0][0],p:list[0][1]};return qty()}say("Which one?");opts(list.map(([n,p])=>[n,()=>{cur={g,n,p};qty()}]))};
 const qty=()=>{say("How many boxes do you have?");ask("Number of boxes","number",v=>{const q=parseInt(v,10);if(!(q>0)){say("Please enter a number, like 3.");return qty()}cur.q=q;exp()})};
 const exp=()=>{say("What's the expiration date on the box? (Month and year is fine.)");ask("Expiration (e.g. 2027-08)","month",v=>{cur.e=v;offer()})};
 const offer=()=>{items.push(cur);if(cur.p){say(`Our offer for ${cur.n}: ${money(cur.p)} per box, ${money(cur.p*cur.q)} for ${cur.q}.\nFinal offer depends on a valid expiration date and box condition.`)}else{say(`${cur.n} is one we quote personally. We'll text or call you with an offer.`)}cur={};say("Do you have anything else to add?");opts([["Add another product",pickCat],["That's everything",summary]])};
