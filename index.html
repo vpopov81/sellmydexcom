@@ -429,12 +429,12 @@ const cards=[
 ];
 $('#cards').innerHTML=cards.map(c=>`<article class="card"><div class="art" style="background:${c.bg}">${c.photo?`<img class="photo" src="${c.photo}" alt="Test strip boxes">`:(c.img?c.l.slice(0,1):c.l).map((s,i)=>`<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" data-depth="${[0.03,0.09,0.16][i]}" aria-hidden="true">${s}</svg>`).join('')}${!c.photo&&c.img&&window.BOXIMG?`<img class="mock" src="${BOXIMG[c.img]}" data-depth="0.1" alt="${c.n} box">`:''}</div><span class="tag">${c.t}</span><h3>${c.n}</h3><p>${c.d}</p></article>`).join('');
 
-(()=>{const sel=$('#mini select'),o=$('#miniOther');sel.addEventListener('change',()=>{const on=sel.value==='Other';o.hidden=!on;o.required=on;if(on)o.focus()})})();
-$('#mini').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target);const MAP={'Dexcom G7':'G7 15-day','Dexcom G6':'G6 sensors','Omnipod 5':'Omnipod 5 pods','Omnipod DASH':'Omnipod DASH 10-pack','FreeStyle Libre':'Libre 3 Plus','Test strips':'FreeStyle Lite 50ct','Other':'Something else'};
+(()=>{const sel=$('#mini select'),o=$('#miniOther');sel.addEventListener('change',()=>{const on=sel.value.startsWith('Something else');o.hidden=!on;o.required=on;if(on)o.focus()})})();
+$('#mini').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target);
  $('#cname').value=f.get('name')||'';$('#cphone').value=f.get('phone')||'';$('#qty').value=Math.max(1,parseInt(f.get('qty'))||1);$('#exp').value=f.get('exp')||'';
- const want=MAP[f.get('product')];const pr=$('#prod');const o=[...pr.options].find(x=>want&&x.text.startsWith(want));if(o){pr.value=o.value;pr.dispatchEvent(new Event('change'))}
- if(f.get('product')==='Other'&&f.get('other'))$('#prodOther').value=f.get('other');
- const note=$('#addf .offer');if(note){note.textContent='We filled in your details. Check that the exact product is right, then tap "Add to invoice".';note.style.color='#0E8FA0';note.style.fontWeight='700'}
+ const pr=$('#prod');pr.value=f.get('product');pr.dispatchEvent(new Event('change'));
+ if(String(f.get('product')).startsWith('Something else')&&f.get('other'))$('#prodOther').value=f.get('other');
+ const note=$('#addf .offer');if(note){note.textContent='We filled in your details. Tap "Add to invoice" to add it.';note.style.color='#0E8FA0';note.style.fontWeight='700'}
  $('#quote').scrollIntoView({behavior:'smooth'});setTimeout(()=>pr.focus({preventScroll:true}),700)});
 
 /* instant quote builder: offers per box; null = we quote it personally. Prices stay hidden until the invoice is generated. */
@@ -450,10 +450,11 @@ const PRICES=[
  ['Insulin pump supplies',[['AutoSoft XC infusion sets (per box)',15],['AutoSoft 30 infusion sets (per box)',15],['AutoSoft 90 infusion sets (per box)',15]]],
  ['Glucose meters (mint condition only)',[['Accu-Chek Aviva meter',2],['OneTouch Ultra meter',2],['OneTouch Verio meter',2],['FreeStyle Lite meter',2],['Accu-Chek Guide meter',1]]],
  ['Pen needles and lancets',[['BD pen needles (per box, mint condition only)',2],['Lancets (per box, mint condition only)',1]]],
- ['Other',[['Something else (tell us in a text)',null]]]
+ ['Other',[['Something else',null]]]
 ];
 const ALL={},GRPOF={};const prod=$('#prod');
 prod.innerHTML='<option value="" disabled selected>Select your product</option>'+PRICES.map(([g,it])=>`<optgroup label="${g}">`+it.map(([n,pr])=>{ALL[n]=pr;GRPOF[n]=g;return `<option>${n}</option>`}).join('')+'</optgroup>').join('');
+$('#mini select').innerHTML=prod.innerHTML;
 const money=v=>'$'+v.toLocaleString();
 const inv=[];let gen=false,who={};const invno='SMD-'+Date.now().toString().slice(-6);$('#invno').textContent='Invoice '+invno;
 const fmtExp=v=>{if(!/^\d{4}-\d{2}$/.test(v))return v;const [y,m]=v.split('-');return m+'/'+y};
