@@ -44,6 +44,28 @@ nav .links a{text-decoration:none}
 .grp li .pop{position:absolute;left:50%;bottom:100%;width:190px;transform:translate(-50%,10px) scale(.85);opacity:0;pointer-events:none;transition:opacity .2s,transform .25s;z-index:20;filter:drop-shadow(0 14px 22px #0006)}
 .grp li:hover .pop,.grp li:focus-within .pop{opacity:1;transform:translate(-50%,-6px) scale(1)}
 .grp li .pop img{display:block;width:100%}
+
+/* quote assistant chat */
+#qa-btn{position:fixed;right:20px;bottom:20px;z-index:60;width:64px;height:64px;border-radius:50%;border:0;background:var(--cash);color:var(--navy);box-shadow:0 10px 28px #0007;cursor:pointer;display:grid;place-items:center}
+#qa-btn:hover{transform:scale(1.06)}
+#qa-btn .dot{position:absolute;top:4px;right:4px;width:16px;height:16px;border-radius:50%;background:#E8262F;border:3px solid #fff}
+#qa{position:fixed;right:20px;bottom:96px;z-index:60;width:min(380px,calc(100vw - 32px));height:min(560px,calc(100vh - 130px));background:#fff;color:var(--ink);border-radius:20px;box-shadow:0 20px 50px #0008;display:flex;flex-direction:column;overflow:hidden}
+#qa[hidden]{display:none}
+#qa header{background:var(--navy);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px}
+#qa header b{font:800 17px var(--head);display:block}
+#qa header small{color:#9FC0D6;font-size:12px}
+#qa header button{margin-left:auto;background:none;border:0;color:#fff;font-size:26px;line-height:1;cursor:pointer}
+#qa .log{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px;background:#F4F8FA}
+#qa .m{max-width:85%;padding:10px 13px;border-radius:16px;font-size:15px;line-height:1.4;white-space:pre-line}
+#qa .m.bot{background:#fff;border:1px solid #DCE6EC;border-bottom-left-radius:4px;align-self:flex-start}
+#qa .m.me{background:var(--navy);color:#fff;border-bottom-right-radius:4px;align-self:flex-end}
+#qa .opts{display:flex;flex-wrap:wrap;gap:6px;align-self:flex-start}
+#qa .opts button{border:2px solid var(--aqua2);background:#fff;color:var(--navy);border-radius:999px;padding:7px 12px;font:600 14px inherit;cursor:pointer;text-align:left}
+#qa .opts button:hover{background:#E6F6F8}
+#qa form{display:flex;gap:6px;padding:10px;border-top:1px solid #DCE6EC;background:#fff}
+#qa form input{flex:1;min-width:0;border:1px solid #C9D6DE;border-radius:12px;padding:10px 12px;font:inherit;font-size:15px}
+#qa form button{border:0;border-radius:12px;background:var(--cash);color:var(--navy);font:800 15px var(--head);padding:0 16px;cursor:pointer}
+@media(max-width:700px){#qa-btn{right:14px;bottom:14px;width:58px;height:58px}#qa{right:16px;bottom:84px}}
 /* layered hero */
 #hero{height:250vh;position:relative}
 .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:radial-gradient(120% 90% at 70% 30%,#16466B 0%,var(--navy) 60%)}
@@ -330,6 +352,13 @@ footer .logo{color:#fff;font-size:20px}
   </div>
 </footer>
 
+<button id="qa-btn" type="button" aria-label="Open quote assistant" aria-expanded="false"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/></svg><span class="dot"></span></button>
+<section id="qa" hidden aria-label="Quote assistant">
+  <header><svg width="28" height="28" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="12" fill="none" stroke="#22C3D6" stroke-width="3"/><circle cx="15" cy="15" r="4.5" fill="#9BE15D"/></svg><div><b>Quote assistant</b><small>Sell My Dexcom</small></div><button type="button" id="qa-x" aria-label="Close">&times;</button></header>
+  <div class="log" id="qa-log" aria-live="polite"></div>
+  <form id="qa-f" hidden><input id="qa-in" autocomplete="off"><button type="submit">Send</button></form>
+</section>
+
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -390,6 +419,27 @@ $('#contact').addEventListener('submit',e=>{e.preventDefault();if(!inv.length){$
 const itemsText=()=>inv.map(l=>`- ${l.n}: ${l.q} box${l.q>1?'es':''}, exp ${fmtExp(l.e)}, ${l.p==null?'quote':money(l.p)+' each = '+money(l.p*l.q)}`).join('\n');
 document.querySelectorAll('.grp li[data-img]').forEach(li=>{const u=(window.BOXIMG||{})[li.dataset.img];if(u){li.tabIndex=0;li.insertAdjacentHTML('beforeend','<span class="pop" aria-hidden="true"><img src="'+u+'" alt=""></span>')}});
 const sms=body=>{location.href='sms:'+PHONE.replace(/[^0-9+]/g,'')+'?&body='+encodeURIComponent(body)};
+/* quote assistant: scripted, no AI */
+(()=>{const box=$('#qa'),btn=$('#qa-btn'),log=$('#qa-log'),f=$('#qa-f'),inp=$('#qa-in');let started=false,onIn=null;const items=[];let cur={},who={};
+const say=(t,c='bot')=>{const d=document.createElement('div');d.className='m '+c;d.textContent=t;log.appendChild(d);log.scrollTop=log.scrollHeight};
+const opts=(list)=>{const d=document.createElement('div');d.className='opts';list.forEach(([label,fn])=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{d.remove();say(label,'me');fn()};d.appendChild(b)});log.appendChild(d);log.scrollTop=log.scrollHeight};
+const ask=(ph,type,fn)=>{f.hidden=false;inp.type=type||'text';inp.placeholder=ph;inp.value='';onIn=fn;setTimeout(()=>inp.focus(),50)};
+f.addEventListener('submit',e=>{e.preventDefault();const v=inp.value.trim();if(!v)return;f.hidden=true;say(inp.type==='month'?fmtM(v):v,'me');const fn=onIn;onIn=null;fn&&fn(v)});
+const fmtM=v=>{const[y,m]=v.split('-');return new Date(+y,+m-1,1).toLocaleString('en-US',{month:'long',year:'numeric'})};
+const money=n=>'$'+n.toLocaleString('en-US');
+const start=()=>{say("Hi! I'm the Sell My Dexcom quote assistant. Do you happen to have any diabetic supplies to sell?");opts([["Yes, I do",pickCat],["Just looking",()=>{say("No problem! Tap the bubble anytime, or call or text (443) 429-1177.");opts([["Actually, I have supplies",pickCat]])}]])};
+const pickCat=()=>{say("Great. What kind of product is it?");opts(PRICES.map(([g,list])=>[g,()=>pickProd(g,list)]))};
+const pickProd=(g,list)=>{if(list.length===1){cur={g,n:list[0][0],p:list[0][1]};return qty()}say("Which one?");opts(list.map(([n,p])=>[n,()=>{cur={g,n,p};qty()}]))};
+const qty=()=>{say("How many boxes do you have?");ask("Number of boxes","number",v=>{const q=parseInt(v,10);if(!(q>0)){say("Please enter a number, like 3.");return qty()}cur.q=q;exp()})};
+const exp=()=>{say("What's the expiration date on the box? (Month and year is fine.)");ask("Expiration (e.g. 2027-08)","month",v=>{cur.e=v;offer()})};
+const offer=()=>{items.push(cur);if(cur.p){say(`Our offer for ${cur.n}: ${money(cur.p)} per box, ${money(cur.p*cur.q)} for ${cur.q}.\nFinal offer depends on a valid expiration date and box condition.`)}else{say(`${cur.n} is one we quote personally. We'll text or call you with an offer.`)}cur={};say("Do you have anything else to add?");opts([["Add another product",pickCat],["That's everything",summary]])};
+const total=()=>items.reduce((a,i)=>a+(i.p?i.p*i.q:0),0);
+const summary=()=>{const t=total(),hasQ=items.some(i=>!i.p);say(`Your quote: ${money(t)}${hasQ?' plus items we quote personally':''}.\nWhat's your name?`);ask("Your name","text",v=>{who.name=v;say("And the best phone number to reach you?");ask("Phone number","tel",v2=>{who.phone=v2;finish()})})};
+const finish=()=>{const lines=items.map(i=>`- ${i.n} x${i.q}, exp ${fmtM(i.e)}${i.p?`, ${money(i.p*i.q)}`:', quote personally'}`).join('\n');const body=`CHAT QUOTE from ${who.name}, ${who.phone}\n${lines}\nTotal offer: ${money(total())}`;say("Thanks, "+who.name+"! Tap below to send this to us. It opens a text message with your quote filled in; just hit send and we'll reach out about shipping.");opts([["Send my quote",()=>{sms(body);say("Your text is ready. Just hit send!")}],["I'd rather get a call",()=>{sms(body+'\nPlease call me.');say("Your text is ready. Hit send and we'll call you.")}]])};
+const open=v=>{box.hidden=!v;btn.setAttribute('aria-expanded',v);const d=btn.querySelector('.dot');if(d)d.remove();if(v&&!started){started=true;start()}};
+btn.onclick=()=>open(box.hidden);$('#qa-x').onclick=()=>open(false);
+})();
+
 $('#callreq').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target);sms(`CALL REQUEST from ${f.get('name')}, ${f.get('phone')}. Best time to reach: ${f.get('when')}. First-time seller.`);e.target.querySelector('.crmsg').textContent='Your text message is ready. Just hit send and we\'ll call you.'});
 $('#yes').addEventListener('click',()=>{show('#shipf',true);$('#shipf').scrollIntoView({behavior:'smooth',block:'center'})});
 $('#no').addEventListener('click',()=>{sms(`HECK NO on invoice ${invno}. Please call ${who.name} at ${who.phone}.\n${itemsText()}\nOffered total: ${$('#total').textContent}`);$('#submsg').textContent="Got it. Hit send on the text and we'll call you to talk it over."});
