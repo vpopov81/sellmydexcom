@@ -35,7 +35,7 @@ HOME_LEAD = '<p>We buy unopened, unexpired Dexcom G7, Omnipod 5, test strips and
 for slug, c in CITIES.items():
     label = f"{c['name']}, {c['st']}"
     url = f'https://sellmydexcom.com/{slug}/'
-    title = f'Sell Diabetic Supplies in {label} | Sell My Dexcom'
+    title = f'Sell Dexcom and Diabetic Supplies in {label} | Sell My Dexcom'
     desc = (f'Sell unused, unexpired diabetic supplies in {label} for cash. We buy Dexcom G7, '
             'Omnipod 5, FreeStyle Libre and test strips. Free shipping, fast payment.')
     ld = {"@context": "https://schema.org", "@type": "Service",
