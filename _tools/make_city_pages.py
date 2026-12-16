@@ -12,7 +12,8 @@ HOME = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
 
 CITIES = {
  'baltimore': dict(name='Baltimore', st='MD', state='Maryland', place='Baltimore',
-   towns='Baltimore City, Baltimore County, Towson, Dundalk, Catonsville, Essex, Glen Burnie and Columbia'),
+   towns='Baltimore City, Baltimore County, Towson, Dundalk, Catonsville, Essex, Glen Burnie and Columbia',
+   aka='Baltimore Diabetic Exchange'),
  'cumberland-md': dict(name='Cumberland', st='MD', state='Maryland', place='Cumberland',
    towns='Cumberland, Frostburg, LaVale, Cresaptown and the rest of Allegany County'),
  'frederick-md': dict(name='Frederick', st='MD', state='Maryland', place='Frederick',
@@ -44,6 +45,8 @@ for slug, c in CITIES.items():
                        "telephone": "+1-443-429-1177"},
           "areaServed": {"@type": "City", "name": c['name'],
                          "containedInPlace": {"@type": "State", "name": c['state']}}}
+    if c.get('aka'):
+        ld['provider']['alternateName'] = c['aka']
     h = HOME
     h = swap(h, '<title>Sell My Dexcom</title>', f'<title>{title}</title>')
     h = swap(h, f'<meta name="description" content="{HOME_DESC}">',
@@ -55,7 +58,8 @@ for slug, c in CITIES.items():
              f"<h1>Sell your unused diabetic supplies in {c['place']} for <em>cash</em>.</h1>")
     h = swap(h, HOME_LEAD,
              f"<p>We buy unopened, unexpired Dexcom G7, Omnipod 5, test strips and more from sellers in {c['towns']}. "
-             'Fair offers, free shipping, fast payment.</p>')
+             'Fair offers, free shipping, fast payment.'
+             + (f" In {c['place']}, you may also know us as {c['aka']}." if c.get('aka') else '') + '</p>')
     # shared files live at the site root
     h = swap(h, 'src="sam.mp4" poster="sam-poster.jpg"', 'src="/sam.mp4" poster="/sam-poster.jpg"')
     h = swap(h, "fetch('applause.mp3')", "fetch('/applause.mp3')")
