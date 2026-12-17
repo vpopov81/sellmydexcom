@@ -577,7 +577,7 @@ const priceFor=(g,price,exp)=>{const min=MINMO(g);if(price==null||!min)return{p:
 
 /* form delivery to the owner's inbox via Formspree. Set FORM_ID to the form's ID from formspree.io. */
 const FORM_ID='xnpvvbpg';
-const mail=async(subject,data)=>{if(!/^[A-Za-z0-9]{6,}$/.test(FORM_ID)||FORM_ID==='FORM_ID_HERE')throw new Error('not set up');const r=await fetch('https://formspree.io/f/'+FORM_ID,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(Object.assign({_subject:subject},data))});let j={};try{j=await r.json()}catch(_){}if(!r.ok||j.ok===false)throw new Error('failed');return j};
+const mail=async(subject,data)=>{if(!/^[A-Za-z0-9]{6,}$/.test(FORM_ID)||FORM_ID==='FORM_ID_HERE')throw new Error('not set up');const r=await fetch('https://formspree.io/f/'+FORM_ID,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(Object.assign({_subject:subject},data))});let j={};try{j=await r.json()}catch(_){}if(!r.ok||j.ok===false)throw new Error('failed');if(!window._leadSent){window._leadSent=1;try{fbq('track','Lead')}catch(_){}}return j};
 /* text alert to the owner's phone for each sent invoice. Set SMS_HOOK to the Cloudflare Worker's address plus /invoice. */
 const SMS_HOOK='https://summary-bot.vpopov81.workers.dev/invoice';
 const textAlert=d=>{if(!SMS_HOOK)return;try{fetch(SMS_HOOK,{method:'POST',keepalive:true,headers:{'Content-Type':'text/plain'},body:JSON.stringify(d)}).catch(()=>{})}catch(_){}};
