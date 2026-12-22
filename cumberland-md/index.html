@@ -261,6 +261,7 @@ form{background:#fff;border:1px solid var(--line);border-radius:24px;padding:cla
 footer{background:var(--navy);color:#9FB6C8;padding:40px max(5vw,16px);font-size:14px;line-height:1.6}
 footer .wrap{display:flex;flex-direction:column;gap:10px}
 footer .logo{color:#fff;font-size:20px}
+#vc{font-size:12px;opacity:.55}
 
 @media(prefers-reduced-motion:reduce){.layer,[data-depth]{transform:none!important}#hero{height:100vh}}
 
@@ -479,7 +480,7 @@ footer p.areas a+a::before{content:"·";display:inline-block;margin:0 10px;opaci
     <span class="logo">Sell My <b style="color:var(--aqua)">Dexcom</b></span>
     <p>SellMyDexcom.com is an independent buyback company and is not affiliated with, endorsed by or sponsored by Dexcom, Inc., Insulet Corporation or Abbott. All product names are trademarks of their respective owners. We only buy unopened, unexpired diabetic supplies in original packaging.</p>
     <p class="areas"><b>Areas we serve:</b><a href="/baltimore/">Baltimore, MD</a><a href="/cumberland-md/" aria-current="page">Cumberland, MD</a><a href="/frederick-md/">Frederick, MD</a><a href="/washington-dc/">Washington, DC</a><a href="/decatur-il/">Decatur, IL</a></p>
-    <p>© 2026 SellMyDexcom.com · <a href="/privacy/">Privacy policy</a></p>
+    <p>© 2026 SellMyDexcom.com · <a href="/privacy/">Privacy policy</a><span id="vc" hidden></span></p>
   </div>
 </footer>
 
@@ -677,6 +678,18 @@ if(!reduce){
  };
  requestAnimationFrame(tick);
 }
+}
+</script>
+<script>
+/* Visitor count. Each browser counts once. The number stays hidden unless the page is opened with #count at the end of the address. */
+if(/(^|\.)sellmydexcom\.com$/.test(location.hostname)){
+let seen=null;try{seen=localStorage.getItem('vc')}catch(e){}
+if(!seen||location.hash==='#count')fetch('https://abacus.jasoncameron.dev/'+(seen?'get':'hit')+'/sellmydexcom.com/visitors').then(r=>r.ok?r.json():Promise.reject()).then(d=>{
+ if(!Number.isFinite(d.value))return;
+ try{localStorage.setItem('vc','1')}catch(e){}
+ if(location.hash!=='#count')return;
+ const el=document.getElementById('vc');el.textContent=' · '+d.value.toLocaleString('en-US');el.hidden=false;
+}).catch(()=>{});
 }
 </script>
 </body>
